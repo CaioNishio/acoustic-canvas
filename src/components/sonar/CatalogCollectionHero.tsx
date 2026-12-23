@@ -1,3 +1,4 @@
+import CatalogProductImage, { hasCatalogCutout } from "@/components/sonar/CatalogProductImage";
 import { ArrowRight, AudioWaveform, Boxes, Gauge, Ruler } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { Product } from "@/data/products";
@@ -48,7 +49,7 @@ export default function CatalogCollectionHero({ category, product }: { category:
         <div className="relative mx-auto flex w-full max-w-[43rem] items-center justify-center py-4 md:py-8">
           <div className="absolute inset-[8%] rounded-[2.4rem] border border-white/20 bg-white/[.045] shadow-[inset_0_1px_0_rgba(255,255,255,.25),0_35px_90px_rgba(0,0,0,.38)] backdrop-blur-sm" />
           <div className="absolute bottom-[4%] h-[16%] w-[65%] rounded-[50%] border border-sky-200/20 bg-[radial-gradient(ellipse,rgba(82,145,210,.3),rgba(5,13,24,.2)_65%)] shadow-[0_0_55px_rgba(66,139,213,.3)]" />
-          <img src={product.image} alt={product.name} className="relative z-10 aspect-square max-h-[31rem] w-full object-contain p-[10%] mix-blend-multiply brightness-[1.7] contrast-110 drop-shadow-[0_28px_30px_rgba(0,0,0,.48)]" />
+          <CatalogProductImage slug={product.slug} src={product.image} alt={product.name} className={`relative z-10 aspect-square max-h-[31rem] w-full object-contain p-[10%] drop-shadow-[0_28px_30px_rgba(0,0,0,.48)] ${hasCatalogCutout(product.slug, product.image) ? "" : "mix-blend-multiply brightness-[1.7] contrast-110"}`} />
         </div>
       </div>
       <div className="snr-container relative -mt-3 grid grid-cols-2 gap-2 pb-8 md:grid-cols-4 md:gap-3 md:pb-10">

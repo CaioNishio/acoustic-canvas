@@ -1,3 +1,4 @@
+import CatalogProductImage from "@/components/sonar/CatalogProductImage";
 import { Link } from "react-router-dom";
 import { Eyebrow, Lead, Reveal, Section, SectionTitle } from "./primitives";
 import { SonarButton } from "./Button";
@@ -61,7 +62,7 @@ export default function FeaturedProducts() {
                   </span>
                 )}
                 {/* imagem isolada com área vazia generosa */}
-                <img
+                <CatalogProductImage slug={product.slug}
                   src={product.curatedCover ? product.image : imagesFor(product.slug)[0] || product.image}
                   alt={displayName}
                   loading="lazy"

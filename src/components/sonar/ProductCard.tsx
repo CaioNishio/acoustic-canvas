@@ -1,3 +1,4 @@
+import CatalogProductImage from "@/components/sonar/CatalogProductImage";
 import { ArrowUpRight, Heart } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { Product } from "@/data/products";
@@ -26,7 +27,7 @@ export default function ProductCard({ product, imageOverride }: { product: Produ
             {badge}
           </span>
         )}
-        <img
+        <CatalogProductImage slug={product.slug}
           src={imageOverride || product.image}
           alt={product.name}
           loading="lazy"

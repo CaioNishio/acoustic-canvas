@@ -1,3 +1,4 @@
+import CatalogProductImage from "@/components/sonar/CatalogProductImage";
 import { Link } from "react-router-dom";
 import { ArrowRight, Loader2, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
@@ -43,7 +44,7 @@ export default function ShopifyProductCard({ product, localSlug, coverImage }: P
     <article className="group relative flex min-w-0 flex-col overflow-hidden rounded-xl border border-snr-mineral-100 bg-snr-paper transition-all duration-ui ease-snr hover:-translate-y-0.5 hover:border-snr-graphite/35 hover:shadow-[0_12px_30px_rgba(7,28,61,.12)] sm:rounded-2xl">
       <Link to={detailUrl} className="snr-product-cover block aspect-square overflow-hidden rounded-t-xl p-1.5 sm:rounded-t-2xl sm:p-4">
         {coverImage || shopifyImage ? (
-          <img
+          <CatalogProductImage slug={localSlug}
             src={coverImage || shopifyImage?.url}
             alt={shopifyImage?.altText || product.node.title}
             loading="lazy"
