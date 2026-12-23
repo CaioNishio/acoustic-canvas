@@ -1,3 +1,4 @@
+import CatalogProductImage from "@/components/sonar/CatalogProductImage";
 import { useState, lazy, Suspense } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Download, Check, Volume2, Ruler, Palette, Wrench, LayoutGrid, Target, Shield, ChevronDown, CheckCircle, Flame, Droplets, FlaskConical, Bug, ShoppingBag } from "lucide-react";
@@ -101,7 +102,7 @@ export default function ProdutoDetalhePage() {
             {/* Gallery */}
             <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} className="grid gap-3 sm:grid-cols-[5.5rem_minmax(0,1fr)]">
               <div className="order-1 overflow-hidden rounded-xl border border-[#dce3ec] bg-white shadow-[0_18px_60px_rgba(6,33,73,.08)] sm:order-2">
-                <img
+                <CatalogProductImage slug={product.slug}
                   src={gallery[mainImage] || productImage}
                   alt={displayName}
                   className={`aspect-[1.12/1] w-full ${mainImage === 0 && product.curatedCover ? "bg-white object-contain p-8" : "object-cover"}`}
@@ -115,7 +116,7 @@ export default function ProdutoDetalhePage() {
                   onClick={() => setMainImage(i)}
                   className={`overflow-hidden rounded-lg border bg-white transition-all ${i >= 4 ? "hidden sm:block" : ""} ${mainImage === i ? "border-[#0b3f91] ring-1 ring-[#0b3f91]" : "border-[#dce3ec] opacity-75 hover:opacity-100"}`}>
 
-                      <img src={img} alt="" className="w-full aspect-square object-cover" loading="lazy" />
+                      <CatalogProductImage slug={product.slug} src={img} alt="" className="w-full aspect-square object-cover" loading="lazy" />
                     </button>
                 )}
                 </div>
@@ -364,7 +365,7 @@ export default function ProdutoDetalhePage() {
                 )}
                 </motion.div>
                 <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="rounded-xl overflow-hidden">
-                  <img src={gallery[1] || productImage} alt="" className="w-full aspect-[4/3] object-cover" loading="lazy" />
+                  <CatalogProductImage slug={product.slug} src={gallery[1] || productImage} alt="" className="w-full aspect-[4/3] object-cover" loading="lazy" />
                 </motion.div>
               </div>
             </div>
@@ -442,7 +443,7 @@ export default function ProdutoDetalhePage() {
                 className="rounded-xl overflow-hidden group cursor-pointer"
                 onClick={() => setMainImage(i)}>
 
-                    <img src={img} alt="" className="w-full aspect-[4/3] object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
+                    <CatalogProductImage slug={product.slug} src={img} alt="" className="w-full aspect-[4/3] object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
                   </motion.div>
               )}
               </div>
