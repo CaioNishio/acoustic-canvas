@@ -1,33 +1,9 @@
-const SHOPIFY_API_VERSION = '2025-07';
-// Loja oficial (confirmada pelo dono em 27/07/2026). A antiga
-// 'sssonar-f4ae6.myshopify.com' era loja de TESTE e foi descartada
-// (hoje responde HTTP 402 / congelada).
-const SHOPIFY_STORE_PERMANENT_DOMAIN = 'sonaracusticos.myshopify.com';
+const SHOPIFY_API_VERSION = '2026-10';
+// Nova loja Sonar Acústicos: identidade e API verificadas em 24/12/2026.
+export const SHOPIFY_STORE_PERMANENT_DOMAIN = 'bpzhui-ce.myshopify.com';
 const SHOPIFY_STOREFRONT_URL = `https://${SHOPIFY_STORE_PERMANENT_DOMAIN}/api/${SHOPIFY_API_VERSION}/graphql.json`;
-// Storefront API access token — lido de variavel de ambiente (Vite).
-// Nunca hardcode: o valor antigo ('36246b...') pertencia a loja de TESTE
-// sssonar-f4ae6 e foi removido em 27/07/2026 (retornava 401 na loja nova).
-//
-// Este token roda no NAVEGADOR, portanto usa prefixo VITE_ e e publico por
-// design (token de leitura da Storefront API). O Admin API token JAMAIS pode
-// receber prefixo VITE_ — isso o exporia no bundle publico do site.
-//
-// VALIDADO em 29/07/2026 contra a Storefront API real: token de 32 hex (sem
-// prefixo) retornou shop.name = "SONAR " e a listagem de produtos, com
-// extensions.cost presente (marca de request autenticada). Cadastrado como
-// VITE_SHOPIFY_STOREFRONT_TOKEN no painel da Netlify.
-//
-// O dominio acima ('sonaracusticos.myshopify.com') tambem ficou confirmado no
-// mesmo teste — nao e preciso usar o dominio permanente 'ppwc90-qt.myshopify.com'.
-//
-// Se um dia voltar 401, gerar outro em:
-//   Admin da loja > Settings > Apps and sales channels > Develop apps
-//   > (app) > Configuration > Storefront API > Install > Reveal token
-// Formato esperado: 32 caracteres hexadecimais, SEM prefixo.
-//
-// Historico: em 27/07/2026 foram fornecidos dois valores que NAO eram
-// Storefront token (um shpss_ = API secret key do app, outro atkn_ = token de
-// outro servico); ambos deram 401.
+// Somente o token PUBLICO de Storefront API pertence ao bundle Vite.
+// Token privado/Admin nunca deve entrar nas variaveis VITE_ ou no repositorio.
 const SHOPIFY_STOREFRONT_TOKEN = import.meta.env.VITE_SHOPIFY_STOREFRONT_TOKEN as string | undefined;
 
 // --- Types ---
@@ -212,7 +188,7 @@ export const PRODUCT_BY_HANDLE_QUERY = `
           }
         }
       }
-      variants(first: 20) {
+      variants(first: 100) {
         edges {
           node {
             id
