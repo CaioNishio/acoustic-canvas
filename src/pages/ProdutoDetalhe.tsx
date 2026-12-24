@@ -1,5 +1,5 @@
 import CatalogProductImage from "@/components/sonar/CatalogProductImage";
-import { Component, useState, lazy, Suspense, type ReactNode } from "react";
+import { Component, useState, useEffect, lazy, Suspense, type ReactNode } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Download, Check, Volume2, Ruler, Palette, Wrench, LayoutGrid, Target, Shield, ChevronDown, CheckCircle, Flame, Droplets, FlaskConical, Bug, ShoppingBag } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -8,6 +8,7 @@ import ProductCard from "@/components/shared/ProductCard";
 import AcousticInfoGraphic from "@/components/shared/AcousticInfoGraphic";
 import AbsorptionChart from "@/components/shared/AbsorptionChart";
 import { products, type ProductColor } from "@/data/products";
+import { reviewedGalleryFor } from "@/data/reviewedProductGalleries";
 import { productPrices, formatPrice, unitLabel, priceForSize } from "@/data/productPrices";
 import { useQuoteCart } from "@/contexts/QuoteCartContext";
 import { useShopifyCatalogMedia } from "@/hooks/useShopifyCatalogMedia";
@@ -45,26 +46,21 @@ export default function ProdutoDetalhePage() {
   const product = products.find((p) => p.slug === slug);
   const [selectedColor, setSelectedColor] = useState<ProductColor | null>(null);
   const [mainImage, setMainImage] = useState(0);
+  useEffect(() => setMainImage(0), [slug]);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const { addItem } = useQuoteCart();
-  const { contentFor, imagesFor } = useShopifyCatalogMedia();
+  const { contentFor } = useShopifyCatalogMedia();
 
   // Auto-select first size on mount
   const pricing = product ? productPrices[product?.slug || ""] : undefined;
-  const shopifyImages = product ? imagesFor(product.slug) : [];
   const shopifyContent = product ? contentFor(product.slug) : undefined;
   const displayName = shopifyContent?.title || product?.name || "";
   const displayLongDescription = shopifyContent?.description || product?.longDescription || "";
-  const productImage = product?.curatedCover
-    ? product.image
-    : shopifyImages[0] || product?.image || "";
-  const gallery = product
-    ? [...new Set([
-        productImage,
-        ...(product.curatedMedia ? product.gallery : shopifyImages),
-        ...(product.curatedMedia ? shopifyImages : []),
-      ].filter(Boolean))]
-    : [];
+  // A galeria revisada não importa mídias não verificadas do Shopify nem imagens genéricas.
+  const gallery = product?.gallery ?? [];
+  const productImage = gallery[0] ?? "";
+  const productPhotoCount = product ? reviewedGalleryFor(product.slug).product.length : 0;
+  const currentImageIndex = mainImage < gallery.length ? mainImage : 0;
   const [selectedSize, setSelectedSize] = useState<string | null>(() => {
     if (product?.sizes && product.sizes.length > 0) return product.sizes[0].label;
     return null;
@@ -106,21 +102,24 @@ export default function ProdutoDetalhePage() {
             {/* Gallery */}
             <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} className="grid gap-3 sm:grid-cols-[5.5rem_minmax(0,1fr)]">
               <div className="order-1 overflow-hidden rounded-xl border border-[#dce3ec] bg-white shadow-[0_18px_60px_rgba(6,33,73,.08)] sm:order-2">
-                <CatalogProductImage slug={product.slug}
-                  src={gallery[mainImage] || productImage}
-                  alt={displayName}
-                  className={`aspect-[1.12/1] w-full ${mainImage === 0 && product.curatedCover ? "bg-white object-contain p-8" : "object-cover"}`}
-                />
+                {productImage ? <>
+                  <CatalogProductImage slug={product.slug}
+                    src={gallery[currentImageIndex] || productImage}
+                    alt={displayName}
+                    className={`aspect-[1.12/1] w-full ${currentImageIndex < productPhotoCount ? "bg-white object-contain p-8" : "object-cover"}`}
+                  />
+                  <p className="px-3 py-2 text-xs text-[#526783] text-center">{currentImageIndex < productPhotoCount ? "Imagem de catálogo" : "Referência de aplicação"}</p>
+                </> : <div className="aspect-[1.12/1] flex items-center justify-center p-6 text-center text-muted-foreground text-sm">Fotos específicas em atualização.</div>}
               </div>
               {gallery.length > 1 &&
               <div className="order-2 grid grid-cols-4 gap-2 sm:order-1 sm:grid-cols-1 sm:content-start">
-                  {gallery.slice(0, 8).map((img, i) =>
+                  {gallery.map((img, i) =>
                 <button
                   key={i}
                   onClick={() => setMainImage(i)}
-                  className={`overflow-hidden rounded-lg border bg-white transition-all ${i >= 4 ? "hidden sm:block" : ""} ${mainImage === i ? "border-[#0b3f91] ring-1 ring-[#0b3f91]" : "border-[#dce3ec] opacity-75 hover:opacity-100"}`}>
+                  className={`overflow-hidden rounded-lg border bg-white transition-all ${currentImageIndex === i ? "border-[#0b3f91] ring-1 ring-[#0b3f91]" : "border-[#dce3ec] opacity-75 hover:opacity-100"}`}>
 
-                      <CatalogProductImage slug={product.slug} src={img} alt="" className="w-full aspect-square object-cover" loading="lazy" />
+                      <CatalogProductImage slug={product.slug} src={img} alt="" className={`w-full aspect-square ${i < productPhotoCount ? "object-contain" : "object-cover"}`} loading="lazy" />
                     </button>
                 )}
                 </div>
@@ -368,7 +367,7 @@ export default function ProdutoDetalhePage() {
                 )}
                 </motion.div>
                 <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="rounded-xl overflow-hidden">
-                  <CatalogProductImage slug={product.slug} src={gallery[1] || productImage} alt="" className="w-full aspect-[4/3] object-cover" loading="lazy" />
+                  {productImage && <CatalogProductImage slug={product.slug} src={gallery[productPhotoCount] || gallery[1] || productImage} alt="" className="w-full aspect-[4/3] object-cover" loading="lazy" />}
                 </motion.div>
               </div>
             </div>
@@ -432,11 +431,11 @@ export default function ProdutoDetalhePage() {
           </div>
 
           {/* Gallery mosaic — GIK style */}
-          {gallery.length > 2 &&
+          {gallery.length > productPhotoCount &&
           <div className="mt-20">
-              <h3 className="font-display text-xl font-bold text-foreground mb-6">Galeria de Aplicações</h3>
+              <h3 className="font-display text-xl font-bold text-foreground mb-6">Referências de Aplicação</h3>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                {gallery.map((img, i) =>
+                {gallery.slice(productPhotoCount).map((img, i) =>
               <motion.div
                 key={i}
                 initial={{ opacity: 0, scale: 0.95 }}
@@ -444,7 +443,7 @@ export default function ProdutoDetalhePage() {
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
                 className="rounded-xl overflow-hidden group cursor-pointer"
-                onClick={() => setMainImage(i)}>
+                onClick={() => setMainImage(productPhotoCount + i)}>
 
                     <CatalogProductImage slug={product.slug} src={img} alt="" className="w-full aspect-[4/3] object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
                   </motion.div>

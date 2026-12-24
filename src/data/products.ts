@@ -91,7 +91,8 @@ import painelLedFoscoReal1 from "@/assets/products/painel-led-fosco/2.jpg";
 import kitEstudioPremiumReal1 from "@/assets/products/kit-estudio-premium/81g4Y8NZO5S._AC_SL1500_.jpg";
 
 import { fabricColors, woodColors, type ProductColor } from "./productColors";
-import { coverFromFolder, galleryFromFolder } from "./productImages";
+import { coverFromFolder } from "./productImages";
+import { reviewedGalleryFor } from "./reviewedProductGalleries";
 import nvPainelPretoParedeSala from "@/assets/novas/painel-preto-parede-sala.webp";
 import nvPaineisCinzaSalaReuniao from "@/assets/novas/paineis-cinza-sala-reuniao.png";
 import nvPainelBrancoEstudio from "@/assets/novas/painel-branco-estudio.png";
@@ -1482,9 +1483,8 @@ export const products: Product[] = [
 ];
 
 /**
- * As pastas em `src/assets/produtos/<slug>/` têm prioridade sobre as
- * imagens declaradas acima. Adicionar ou remover um arquivo na pasta
- * altera o site sem tocar em código — veja `productImages.ts`.
+ * A vitrine preserva suas capas aprovadas; o detalhe usa a revisão explícita
+ * de imagens por modelo, sem mesclar mídias de fontes não verificadas.
  */
 for (const product of products) {
   const cover = coverFromFolder(product.slug);
@@ -1493,9 +1493,7 @@ for (const product of products) {
     product.curatedCover = true;
   }
 
-  const gallery = galleryFromFolder(product.slug);
-  if (gallery) {
-    product.gallery = [...new Set([...gallery, ...product.gallery])];
-    product.curatedMedia = true;
-  }
+  const gallery = reviewedGalleryFor(product.slug);
+  product.gallery = [...gallery.product, ...gallery.application];
+  product.curatedMedia = true;
 }
