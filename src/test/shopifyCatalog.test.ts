@@ -66,11 +66,11 @@ describe('shopifyCatalog — integridade dos handles', () => {
     expect(invalidos, `Handles fora do formato: ${invalidos.join(', ')}`).toEqual([]);
   });
 
-  it('mantem os 22 produtos confirmados na loja em 28/07/2026', () => {
-    // Numero conferido contra sonaracusticos.myshopify.com. Se cair, alguem
-    // desmapeou um produto; se subir, alguem publicou mais — os dois casos
-    // merecem revisao consciente, nao um teste que se ajusta sozinho.
-    expect(purchasableSlugs()).toHaveLength(21);
+  it('mantem os 30 mapeamentos de preço unitário do cadastro 24/12/2026', () => {
+    // Manifesto de importação: 51 rascunhos, 30 elegíveis a checkout após validação
+    // de estoque, envio, pagamento e publicação; 21 permanecem sob orçamento.
+    expect(purchasableSlugs()).toHaveLength(30);
+    expect(Object.keys(UNMAPPED_REASON)).toHaveLength(21);
   });
 });
 
@@ -94,9 +94,13 @@ describe('shopifyCatalog — helpers', () => {
     expect(isPurchasable('visita-tecnica')).toBe(false);
   });
 
-  it('unmappedReasonFor distingue nao-publicado de sob-orcamento', () => {
+  it('unmappedReasonFor separa cadastro mapeado de itens sob orçamento', () => {
     expect(unmappedReasonFor('projeto-3d')).toBe('sob-orcamento');
-    expect(unmappedReasonFor('painel-led-rgb')).toBe('nao-publicado');
+    expect(unmappedReasonFor('painel-led-rgb')).toBeUndefined();
+    expect(shopifyHandleFor('painel-led-rgb')).toBe('painel-led-rgb');
+    expect(unmappedReasonFor('cortina-acustica-snr96c')).toBe('sob-orcamento');
+    expect(unmappedReasonFor('revestimento-ripado')).toBe('sob-orcamento');
+    expect(shopifyHandleFor('cortina-acustica-snr96c')).toBeNull();
     expect(unmappedReasonFor('difusor-skyline')).toBeUndefined();
   });
 });

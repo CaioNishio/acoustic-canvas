@@ -1,6 +1,6 @@
 /**
  * Ponte entre o catalogo LOCAL do site (src/data/products.ts, indexado por `slug`)
- * e o catalogo da loja Shopify `sonaracusticos.myshopify.com` (indexado por `handle`).
+ * e o catalogo da loja Shopify `bpzhui-ce.myshopify.com` (indexado por `handle`).
  *
  * Por que existe: o site nasceu com um catalogo proprio (usado pela calculadora,
  * pelas paginas /produtos e /solucoes) e ganhou depois uma loja Shopify separada
@@ -12,10 +12,9 @@
  * quebraria silenciosamente. O variantId e resolvido em runtime, sob demanda,
  * reusando PRODUCT_BY_HANDLE_QUERY.
  *
- * Conferido contra a loja em 28/07/2026: 22 dos 50 produtos locais existem na
- * Shopify. Os demais estao marcados como `null` de proposito — sao itens que
- * ainda nao foram publicados na loja, ou servicos que nao se vendem por carrinho
- * (projeto 3D, consultoria, visita tecnica).
+ * Conferido contra o cadastro de 24/12/2026: 51 produtos importados como rascunhos.
+ * Os itens sob orçamento não são compráveis por unidade fixa; demais handles
+ * correspondem ao manifesto de importação. Disponibilidade depende da publicação Headless.
  */
 
 /** Slugs do catalogo local. Fonte: src/data/products.ts (campo `slug`). */
@@ -80,7 +79,7 @@ export type UnmappedReason =
   | 'sob-orcamento';
 
 export interface ShopifyLink {
-  /** Handle do produto na loja sonaracusticos.myshopify.com. */
+  /** Handle do produto na loja bpzhui-ce.myshopify.com. */
   handle: string;
   /**
    * SKU da variante na Shopify, quando existe. Serve de conferencia humana:
@@ -98,166 +97,81 @@ export interface ShopifyLink {
  * parcial deixaria o esquecimento passar em silencio.
  */
 export const SHOPIFY_CATALOG_MAP: Record<LocalProductSlug, ShopifyLink | null> = {
-  'painel-acustico-snr3250': {
-    handle: 'painel-acustico-snr3250-la-de-rocha-50mm-absorcao-sob-medida',
-    sku: 'SNR3250',
-  },
-  'painel-moldura-madeira': {
-    handle: 'painel-acustico-com-moldura-de-madeira-acabamento-premium',
-    sku: 'painel-moldura-madeira',
-  },
-  'painel-mdf-vazado': {
-    handle: 'painel-acustico-mdf-vazado-absorcao-com-estetica-de-madeira',
-    sku: 'painel-mdf-vazado',
-  },
-  'painel-hexagonal': {
-    handle: 'painel-acustico-hexagonal-mosaico-decorativo-absorvente',
-    sku: 'painel-hexagonal',
-  },
-  'painel-circle-360': {
-    handle: 'painel-acustico-circular-circle-360-absorcao-decorativa',
-    sku: 'SNR3250-360',
-  },
-  'hexagono-led-decorativo': {
-    handle: 'hexagono-acustico-led-suspenso-modulo-decorativo-para-teto',
-    sku: 'hexagono-led-decorativo',
-  },
-  'reflexive-panels': {
-    handle: 'painel-reflexivo-acustico-em-madeira-direcionamento-sonoro',
-    sku: 'reflexive-panels',
-  },
-  'nuvem-acustica-snr3250': {
-    handle: 'nuvem-acustica-snr3250-suspensa-absorcao-dupla-face-para-teto',
-    sku: 'nuvem-snr3250',
-  },
-  'bass-trap-corner-3s-snr6430': {
-    handle: 'bass-trap-corner-3s-snr6430-controle-de-graves-e-modos-de-sala',
-    sku: 'SNR6430',
-  },
-  'difusor-qrd': {
-    handle: 'difusor-acustico-qrd-em-madeira-espalhamento-unidimensional',
-    sku: 'difusor-qrd',
-  },
-  'difusor-skyline': {
-    handle: 'difusor-acustico-skyline-3d-difusao-bidimensional-em-madeira',
-    sku: 'difusor-skyline',
-  },
-  'difusor-bidimensional': {
-    handle: 'difusor-acustico-bidimensional-espalhamento-em-dois-eixos',
-    sku: 'difusor-bidimensional',
-  },
-  'baffles-acusticos': {
-    handle: 'baffle-acustico-suspenso-vertical-absorcao-para-teto-exposto',
-    sku: 'baffles-acusticos',
-  },
-  'forro-acustico-modular': {
-    handle: 'forro-acustico-modular-625x625mm-sistema-de-teto-com-grid',
-    sku: 'forro-acustico-modular',
-  },
-  'biombo-acustico-cavalete': {
-    handle: 'biombo-acustico-cavalete-divisoria-acustica-independente',
-    sku: 'biombo-acustico-cavalete',
-  },
-  'la-de-rocha-d32': {
-    handle: 'la-de-rocha-d32-50mm-materia-prima-para-painel-acustico',
-    sku: 'la-de-rocha-d32',
-  },
-  'la-de-rocha-d64': {
-    handle: 'la-de-rocha-d64-50mm-absorcao-de-graves-para-bass-trap',
-    sku: 'la-de-rocha-d64',
-  },
-  'la-de-rocha-d96': {
-    handle: 'la-de-rocha-d96-isolamento-acustico-broadband-de-alta-densidade',
-    sku: 'la-de-rocha-d96',
-  },
-  'suportes-instalacao': {
-    handle: 'kit-de-suporte-universal-fixacao-de-paineis-acusticos',
-    sku: 'suportes-instalacao',
-  },
-  'microfone-medicao': {
-    handle: 'microfone-de-medicao-acustica-analise-de-rt60-e-resposta-da-sala',
-    sku: 'microfone-medicao',
-  },
-  'kit-fixacao-acustica': {
-    handle: 'kit-de-fixacao-acustica-fixador-dentado-bucha-e-parafuso',
-    sku: 'kit-fixacao-acustica',
-  },
-  /**
-   * Existe na Shopify, mas com preco 0,00 e sem SKU. Deixado FORA da compra
-   * direta de proposito: publicar um botao "Comprar" que leva a um checkout de
-   * R$ 0,00 e pior do que nao ter botao. Voltar a mapear quando tiver preco.
-   */
-  'revestimento-ripado': null,
-
-  // --- Ainda nao publicados na loja ---
-  'painel-acustico-snr6450': null,
-  'painel-acustico-snr3225-slim': null,
+  'painel-acustico-snr3250': { handle: 'painel-acustico-snr3250-la-de-rocha-50mm-absorcao-sob-medida', sku: 'SNR3250-600-600-MM-009' },
+  'painel-acustico-snr6450': { handle: 'painel-acustico-snr6450', sku: 'SNR-PAINEL-ACUSTICO-SNR6450-600-600-MM-009' },
+  'painel-acustico-snr3225-slim': { handle: 'painel-acustico-snr3225-slim', sku: 'SNR-PAINEL-ACUSTICO-SNR3225-SLIM-009' },
+  'painel-moldura-madeira': { handle: 'painel-acustico-com-moldura-de-madeira-acabamento-premium', sku: 'PAINEL-MOLDURA-MADEIRA-600-600-MM-009' },
   'painel-imagem-plotada': null,
-  'painel-triangular-3s': null,
-  'painel-led-rgb': null,
-  'painel-led-fosco': null,
-  'bass-trap-membrana-snr6420': null,
-  'biombo-acustico-retratil': null,
+  'painel-mdf-vazado': { handle: 'painel-acustico-mdf-vazado-absorcao-com-estetica-de-madeira', sku: 'PAINEL-MDF-VAZADO-009' },
+  'painel-hexagonal': { handle: 'painel-acustico-hexagonal-mosaico-decorativo-absorvente', sku: 'PAINEL-HEXAGONAL-009' },
+  'painel-circle-360': { handle: 'painel-acustico-circular-circle-360-absorcao-decorativa', sku: 'SNR3250-360-009' },
+  'painel-triangular-3s': { handle: 'painel-triangular-3s', sku: 'SNR-PAINEL-TRIANGULAR-3S-009' },
+  'painel-led-rgb': { handle: 'painel-led-rgb', sku: 'SNR-PAINEL-LED-RGB-009' },
+  'painel-led-fosco': { handle: 'painel-led-fosco', sku: 'SNR-PAINEL-LED-FOSCO-009' },
+  'hexagono-led-decorativo': { handle: 'hexagono-acustico-led-suspenso-modulo-decorativo-para-teto', sku: 'HEXAGONO-LED-DECORATIVO' },
+  'reflexive-panels': { handle: 'painel-reflexivo-acustico-em-madeira-direcionamento-sonoro', sku: 'REFLEXIVE-PANELS-W01' },
+  'nuvem-acustica-snr3250': { handle: 'nuvem-acustica-snr3250-suspensa-absorcao-dupla-face-para-teto', sku: 'NUVEM-SNR3250-1200-600-MM-009' },
+  'bass-trap-corner-3s-snr6430': { handle: 'bass-trap-corner-3s-snr6430-controle-de-graves-e-modos-de-sala', sku: 'SNR6430-009' },
+  'bass-trap-membrana-snr6420': { handle: 'bass-trap-membrana-snr6420', sku: 'SNR-BASS-TRAP-MEMBRANA-SNR6420-009' },
+  'difusor-qrd': { handle: 'difusor-acustico-qrd-em-madeira-espalhamento-unidimensional', sku: 'DIFUSOR-QRD-W01' },
+  'difusor-skyline': { handle: 'difusor-acustico-skyline-3d-difusao-bidimensional-em-madeira', sku: 'DIFUSOR-SKYLINE-W01' },
+  'difusor-bidimensional': { handle: 'difusor-acustico-bidimensional-espalhamento-em-dois-eixos', sku: 'DIFUSOR-BIDIMENSIONAL-W01' },
+  'baffles-acusticos': { handle: 'baffle-acustico-suspenso-vertical-absorcao-para-teto-exposto', sku: 'BAFFLES-ACUSTICOS-009' },
+  'forro-acustico-modular': null,
+  'biombo-acustico-retratil': { handle: 'biombo-acustico-retratil', sku: 'SNR-BIOMBO-ACUSTICO-RETRATIL-180-60-5-CM-CADA-FOLHA-009' },
+  'biombo-acustico-cavalete': { handle: 'biombo-acustico-cavalete-divisoria-acustica-independente', sku: 'BIOMBO-ACUSTICO-CAVALETE-009' },
   'cortina-acustica-snr96c': null,
-  'painel-isolamento-d96': null,
+  'porta-acustica-dupla': null,
+  'porta-acustica-anti-panico': null,
+  'painel-isolamento-d96': { handle: 'painel-isolamento-d96', sku: 'SNR-PAINEL-ISOLAMENTO-D96' },
+  'la-de-rocha-d32': null,
+  'la-de-rocha-d64': null,
+  'la-de-rocha-d96': null,
   'la-de-pet': null,
   'membrana-borracha': null,
   'tecidos-acusticos': null,
   'carpete-acustico': null,
   'piso-emborrachado': null,
   'drywall': null,
-  'espuma-expansiva': null,
+  'espuma-expansiva': { handle: 'espuma-expansiva', sku: 'SNR-ESPUMA-EXPANSIVA' },
+  'suportes-instalacao': { handle: 'kit-de-suporte-universal-fixacao-de-paineis-acusticos', sku: 'SUPORTES-INSTALACAO' },
   'velcro-50mm': null,
-  'cadeiras-estudio': null,
+  'microfone-medicao': { handle: 'microfone-de-medicao-acustica-analise-de-rt60-e-resposta-da-sala', sku: 'MICROFONE-MEDICAO' },
+  'cadeiras-estudio': { handle: 'cadeiras-estudio', sku: 'SNR-CADEIRAS-ESTUDIO' },
   'tapetes-acusticos': null,
-  'kit-estudio-classic': null,
-  'kit-estudio-premium': null,
-  'kit-estudio-pro': null,
-
-  // --- Sob orcamento: nao se vendem por carrinho ---
-  'porta-acustica-dupla': null,
-  'porta-acustica-anti-panico': null,
+  'kit-estudio-classic': { handle: 'kit-estudio-classic', sku: 'SNR-KIT-ESTUDIO-CLASSIC-009' },
+  'kit-estudio-premium': { handle: 'kit-estudio-premium', sku: 'SNR-KIT-ESTUDIO-PREMIUM-009' },
+  'kit-estudio-pro': { handle: 'kit-estudio-pro', sku: 'SNR-KIT-ESTUDIO-PRO-009' },
   'projeto-3d': null,
   'consultoria-tecnica': null,
   'visita-tecnica': null,
   'integracao-transportadora': null,
+  'revestimento-ripado': null,
+  'kit-fixacao-acustica': { handle: 'kit-de-fixacao-acustica-fixador-dentado-bucha-e-parafuso', sku: 'KIT-FIXACAO-ACUSTICA-1-FIXADOR-2-PARAFUSOS-2-BUCHAS' },
 };
 
-/**
- * Por que cada slug nao mapeado esta de fora. Serve para a UI escolher o
- * fallback certo: "avise-me quando chegar" e uma coisa, "pedir orcamento" e outra.
- */
 export const UNMAPPED_REASON: Partial<Record<LocalProductSlug, UnmappedReason>> = {
-  'revestimento-ripado': 'nao-publicado',
-  'painel-acustico-snr6450': 'nao-publicado',
-  'painel-acustico-snr3225-slim': 'nao-publicado',
-  'painel-imagem-plotada': 'nao-publicado',
-  'painel-triangular-3s': 'nao-publicado',
-  'painel-led-rgb': 'nao-publicado',
-  'painel-led-fosco': 'nao-publicado',
-  'bass-trap-membrana-snr6420': 'nao-publicado',
-  'biombo-acustico-retratil': 'nao-publicado',
-  'cortina-acustica-snr96c': 'nao-publicado',
-  'painel-isolamento-d96': 'nao-publicado',
-  'la-de-pet': 'nao-publicado',
-  'membrana-borracha': 'nao-publicado',
-  'tecidos-acusticos': 'nao-publicado',
-  'carpete-acustico': 'nao-publicado',
-  'piso-emborrachado': 'nao-publicado',
-  'drywall': 'nao-publicado',
-  'espuma-expansiva': 'nao-publicado',
-  'velcro-50mm': 'nao-publicado',
-  'cadeiras-estudio': 'nao-publicado',
-  'tapetes-acusticos': 'nao-publicado',
-  'kit-estudio-classic': 'nao-publicado',
-  'kit-estudio-premium': 'nao-publicado',
-  'kit-estudio-pro': 'nao-publicado',
+  'painel-imagem-plotada': 'sob-orcamento',
+  'forro-acustico-modular': 'sob-orcamento',
+  'cortina-acustica-snr96c': 'sob-orcamento',
   'porta-acustica-dupla': 'sob-orcamento',
   'porta-acustica-anti-panico': 'sob-orcamento',
+  'la-de-rocha-d32': 'sob-orcamento',
+  'la-de-rocha-d64': 'sob-orcamento',
+  'la-de-rocha-d96': 'sob-orcamento',
+  'la-de-pet': 'sob-orcamento',
+  'membrana-borracha': 'sob-orcamento',
+  'tecidos-acusticos': 'sob-orcamento',
+  'carpete-acustico': 'sob-orcamento',
+  'piso-emborrachado': 'sob-orcamento',
+  'drywall': 'sob-orcamento',
+  'velcro-50mm': 'sob-orcamento',
+  'tapetes-acusticos': 'sob-orcamento',
   'projeto-3d': 'sob-orcamento',
   'consultoria-tecnica': 'sob-orcamento',
   'visita-tecnica': 'sob-orcamento',
   'integracao-transportadora': 'sob-orcamento',
+  'revestimento-ripado': 'sob-orcamento',
 };
 
 /** Handle da Shopify para um slug local, ou null se nao houver contraparte. */
