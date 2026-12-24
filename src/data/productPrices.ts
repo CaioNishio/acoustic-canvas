@@ -1,6 +1,6 @@
 // ─── TABELA DE PREÇOS (gerada a partir da planilha PRECOS_COMPLETOS) ──────────
 // Todos os valores em R$ (preço sugerido)
-// Última atualização: 11/02/2026
+// Última revisão de referências: 24/12/2026
 
 export interface SizePrice {
   dimensions: string;
@@ -22,43 +22,50 @@ export interface ProductPricing {
 export const productPrices: Record<string, ProductPricing> = {
   // ── PAINÉIS ACÚSTICOS ─────────────────────────────────────────
   "painel-acustico-snr3250": {
-    basePrice: 92.45,
+    basePrice: 104.00,
     unit: "un",
     sizes: [
-      { dimensions: "600×600×50 mm", price: 92.45 },
-      { dimensions: "800×600×50 mm", price: 122.45 },
-      { dimensions: "1000×600×50 mm", price: 152.45 },
-      { dimensions: "1200×600×50 mm", price: 182.45 },
-      { dimensions: "1500×600×50 mm", price: 227.45 },
-      { dimensions: "1800×600×50 mm", price: 272.45 },
-      { dimensions: "2000×600×50 mm", price: 302.45 },
+      { dimensions: "600×600×50 mm", price: 104.00 },
+      { dimensions: "800×600×50 mm", price: 116.85 },
+      { dimensions: "1000×600×50 mm", price: 129.70 },
+      { dimensions: "1200×600×50 mm", price: 149.70 },
+      { dimensions: "1500×600×50 mm", price: 189.70 },
+      { dimensions: "1800×600×50 mm", price: 209.52 },
+      { dimensions: "2000×600×50 mm", price: 229.47 },
     ],
     note: "Sob medida: consultar",
   },
 
   "painel-acustico-snr6450": {
-    basePrice: 119.95,
+    basePrice: 154.00,
     unit: "un",
     sizes: [
-      { dimensions: "600×600×50 mm", price: 119.95 },
-      { dimensions: "800×600×50 mm", price: 158.95 },
-      { dimensions: "1000×600×50 mm", price: 197.95 },
-      { dimensions: "1200×600×50 mm", price: 236.95 },
-      { dimensions: "1500×600×50 mm", price: 295.95 },
-      { dimensions: "1800×600×50 mm", price: 353.95 },
-      { dimensions: "2000×600×50 mm", price: 392.95 },
+      { dimensions: "600×600×50 mm", price: 154.00 },
+      { dimensions: "800×600×50 mm", price: 155.85 },
+      { dimensions: "1000×600×50 mm", price: 157.70 },
+      { dimensions: "1200×600×50 mm", price: 179.70 },
+      { dimensions: "1500×600×50 mm", price: 209.20 },
+      { dimensions: "1800×600×50 mm", price: 245.04 },
+      { dimensions: "2000×600×50 mm", price: 268.93 },
     ],
     note: "Sob medida: consultar",
   },
 
   "painel-acustico-snr3225-slim": {
-    basePrice: 82.45,
+    basePrice: 94.00,
     unit: "un",
   },
 
   "painel-moldura-madeira": {
-    basePrice: 122.45,
+    basePrice: 134.00,
     unit: "un",
+    sizes: [
+      { dimensions: "600×600 mm", price: 134.00 },
+      { dimensions: "800×600 mm", price: 156.85 },
+      { dimensions: "1000×600 mm", price: 179.70 },
+      { dimensions: "1200×600 mm", price: 209.70 },
+    ],
+    note: "Moldura proporcional à área; outros tamanhos sob consulta",
   },
 
   "painel-imagem-plotada": {
@@ -73,57 +80,54 @@ export const productPrices: Record<string, ProductPricing> = {
 
   // ── PAINÉIS ESPECIAIS ─────────────────────────────────────────
   "painel-hexagonal": {
-    basePrice: 112.45,
+    basePrice: 124.00,
     unit: "un",
   },
 
   "painel-circle-360": {
-    basePrice: 122.45,
+    basePrice: 134.00,
     unit: "un",
   },
 
   "painel-triangular-3s": {
-    basePrice: 102.45,
+    basePrice: 114.00,
     unit: "un",
   },
 
   "painel-led-rgb": {
-    basePrice: 144.45,
+    basePrice: 156.00,
     unit: "un",
   },
 
   "painel-led-fosco": {
-    basePrice: 134.45,
+    basePrice: 146.00,
     unit: "un",
   },
 
   "hexagono-led-decorativo": {
-    basePrice: 92.45,
+    basePrice: 104.00,
     unit: "un",
   },
 
   "reflexive-panels": {
-    basePrice: 164.45,
+    basePrice: 176.00,
     unit: "un",
   },
 
   // ── NUVENS ACÚSTICAS ──────────────────────────────────────────
   "nuvem-acustica-snr3250": {
-    basePrice: 92.45,
+    basePrice: 184.00,
     unit: "un",
     sizes: [
-      { dimensions: "600×600×50 mm", price: 92.45 },
-      { dimensions: "1000×600×50 mm", price: 152.45 },
-      { dimensions: "1200×600×50 mm", price: 182.45 },
-      { dimensions: "1500×600×50 mm", price: 227.45 },
-      { dimensions: "1800×600×50 mm", price: 272.45 },
-      { dimensions: "2000×600×50 mm", price: 302.45 },
+      { dimensions: "1200×600×50 mm", price: 184.00 },
+      { dimensions: "1200×1200×50 mm", price: 299.28 },
     ],
+    note: "Medidas especiais sob consulta",
   },
 
   // ── BASS TRAPS ────────────────────────────────────────────────
   "bass-trap-corner-3s-snr6430": {
-    basePrice: 194.45,
+    basePrice: 240.00,
     unit: "un",
   },
 
@@ -161,24 +165,26 @@ export const productPrices: Record<string, ProductPricing> = {
 
   // ── BIOMBOS ACÚSTICOS ─────────────────────────────────────────
   "biombo-acustico-retratil": {
-    basePrice: 624.45,
+    basePrice: 628.00,
     unit: "un",
     sizes: [
-      { dimensions: "180×60×5 cm", price: 924.45 },
-      { dimensions: "150×60×5 cm", price: 774.45 },
-      { dimensions: "120×60×5 cm", price: 624.45 },
+      { dimensions: "180×60×5 cm", price: 927.00 },
+      { dimensions: "150×60×5 cm", price: 777.50 },
+      { dimensions: "120×60×5 cm", price: 628.00 },
     ],
   },
 
   "biombo-acustico-cavalete": {
-    basePrice: 464.45,
+    basePrice: 247.00,
     unit: "un",
+    note: "Referência 180×60×5 cm D32, outras medidas sob consulta",
   },
 
   // ── PORTAS & CORTINAS ─────────────────────────────────────────
   "cortina-acustica-snr96c": {
-    basePrice: 774.45,
-    unit: "un",
+    basePrice: 364.00,
+    unit: "m²",
+    note: "Valor por m²; medidas finais e frete sob consulta",
   },
 
   "porta-acustica-dupla": {
@@ -300,7 +306,7 @@ export const productPrices: Record<string, ProductPricing> = {
 
   // ── SERVIÇOS ──────────────────────────────────────────────────
   "projeto-3d": {
-    basePrice: 524.45,
+    basePrice: 527.70,
     unit: "projeto",
   },
 
@@ -349,4 +355,20 @@ export function unitLabel(unit: string): string {
     serviço: "",
   };
   return labels[unit] ?? "";
+}
+
+/** Resolve a fixed-size quotation on the two face dimensions, never on length alone. */
+export function priceForSize(pricing: ProductPricing | undefined, size?: { label: string; dimensions: string } | null): number {
+  if (!pricing) return 0;
+  if (size && (/sob medida/i.test(size.label) || /^até\b/i.test(size.dimensions))) return 0;
+  if (!size || !pricing.sizes) return pricing.basePrice;
+  const dimensions = (value: string): string | null => {
+    const match = value.match(/(\d+(?:[.,]\d+)?)\s*[×x]\s*(\d+(?:[.,]\d+)?)/i);
+    if (!match) return null;
+    const factor = /\bcm\b/i.test(value) ? 10 : 1;
+    return [Number(match[1].replace(",", ".")) * factor, Number(match[2].replace(",", ".")) * factor].sort((a,b)=>a-b).join("x");
+  };
+  const key = dimensions(size.dimensions);
+  if (!key) return pricing.basePrice;
+  return pricing.sizes.find(sp => dimensions(sp.dimensions) === key)?.price ?? 0;
 }
