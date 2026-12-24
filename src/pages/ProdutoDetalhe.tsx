@@ -178,10 +178,12 @@ export default function ProdutoDetalhePage() {
                           )}
                           <p className="text-xs font-bold text-foreground">{size.label}</p>
                           <p className="text-[10px] text-muted-foreground font-mono mt-0.5">{size.dimensions}</p>
-                          {sizePrice && (
+                          {sizePrice > 0 ? (
                             <p className={`text-xs font-bold mt-1.5 ${isActive ? "text-primary" : "text-muted-foreground"}`}>
                               {formatPrice(sizePrice)}
                             </p>
+                          ) : (
+                            <p className="text-xs font-medium mt-1.5 text-muted-foreground">Sob consulta</p>
                           )}
                         </button>
                       );
