@@ -61,7 +61,21 @@ function statusFromReason(reason: UnmappedReason): PurchaseStatus {
   return reason === 'sob-orcamento' ? 'sob-orcamento' : 'nao-publicado';
 }
 
-async function resolveVariant(handle: string): Promise<ResolvedVariant | null> {
+export interface PurchaseSelection {
+  dimensions?: string;
+  color?: string;
+  price?: number;
+}
+
+const normalized = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const faceKey = (value: string) => {
+  const match = value.match(/(\d+(?:[.,]\d+)?)\s*[×x]\s*(\d+(?:[.,]\d+)?)/i);
+  if (!match) return null;
+  const factor = /\bcm\b/i.test(value) ? 10 : 1;
+  return [Number(match[1].replace(',', '.')) * factor, Number(match[2].replace(',', '.')) * factor].sort((a,b)=>a-b).join('x');
+};
+
+async function resolveVariant(handle: string, selection?: PurchaseSelection): Promise<ResolvedVariant | null> {
   const data = await storefrontApiRequest(PRODUCT_BY_HANDLE_QUERY, { handle });
   const product = data?.data?.product;
   if (!product) return null;
@@ -70,8 +84,21 @@ async function resolveVariant(handle: string): Promise<ResolvedVariant | null> {
   // a UI consegue distinguir "esgotado" de "produto sumiu da loja".
   const variants = product.variants?.edges?.map((e: { node: unknown }) => e.node) ?? [];
   if (variants.length === 0) return null;
-  const variant =
-    variants.find((v: { availableForSale: boolean }) => v.availableForSale) ?? variants[0];
+  // On product pages, only offer a purchase when the variant matches the
+  // selected face dimensions, color, and displayed price. Otherwise quote.
+  const matching = selection ? variants.filter((v: {
+    selectedOptions?: Array<{ name: string; value: string }>; price: { amount: string; currencyCode: string };
+  }) => {
+    const opts = v.selectedOptions ?? [];
+    const size = opts.find(o => /tamanho|medida|dimens|size/.test(normalized(o.name)));
+    const color = opts.find(o => /cor|color|colour/.test(normalized(o.name)));
+    if (selection.dimensions && (!size || !faceKey(selection.dimensions) || faceKey(size.value) !== faceKey(selection.dimensions))) return false;
+    if (selection.color && (!color || normalized(color.value) !== normalized(selection.color))) return false;
+    if (selection.price !== undefined && (v.price.currencyCode !== 'BRL' || Math.round(Number(v.price.amount)*100) !== Math.round(selection.price*100))) return false;
+    return true;
+  }) : variants;
+  if (matching.length === 0) return null;
+  const variant = matching.find((v: { availableForSale: boolean }) => v.availableForSale) ?? matching[0];
 
   return {
     product: { node: product } as ShopifyProduct,
@@ -83,15 +110,15 @@ async function resolveVariant(handle: string): Promise<ResolvedVariant | null> {
   };
 }
 
-export function useShopifyPurchase(slug: string): UseShopifyPurchaseResult {
+export function useShopifyPurchase(slug: string, selection?: PurchaseSelection): UseShopifyPurchaseResult {
   const handle = shopifyHandleFor(slug);
   const reason = unmappedReasonFor(slug);
   const addItem = useCartStore((s) => s.addItem);
   const isAddingToCart = useCartStore((s) => s.isLoading);
 
   const { data, isLoading } = useQuery({
-    queryKey: ['shopify-variant', handle],
-    queryFn: () => resolveVariant(handle!),
+    queryKey: ['shopify-variant', handle, selection?.dimensions, selection?.color, selection?.price],
+    queryFn: () => resolveVariant(handle!, selection),
     // Sem handle nao ha o que buscar — evita uma request condenada a falhar.
     enabled: Boolean(handle),
     // Preco e disponibilidade mudam devagar; 5 min evita uma request por card
