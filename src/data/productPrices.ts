@@ -285,7 +285,13 @@ export const productPrices: Record<string, ProductPricing> = {
   "kit-fixacao-acustica": {
     basePrice: 15.69,
     unit: "kit",
-    note: "Kit unitário (1 fixador + 2 parafusos + 2 buchas)",
+    sizes: [
+      { dimensions: "1 fixador + 2 parafusos + 2 buchas", price: 15.69 },
+      { dimensions: "2 fixadores + 4 parafusos + 4 buchas", price: 31.38 },
+      { dimensions: "2 fixadores + 4 parafusos + 4 buchas + 2 cantoneiras", price: 40.82 },
+      { dimensions: "4 fixadores + 8 parafusos + 8 buchas", price: 62.76 },
+    ],
+    note: "Valores proporcionais aos componentes do kit",
   },
 
   // ── KITS COMPLETOS ────────────────────────────────────────────
@@ -369,6 +375,6 @@ export function priceForSize(pricing: ProductPricing | undefined, size?: { label
     return [Number(match[1].replace(",", ".")) * factor, Number(match[2].replace(",", ".")) * factor].sort((a,b)=>a-b).join("x");
   };
   const key = dimensions(size.dimensions);
-  if (!key) return pricing.basePrice;
+  if (!key) return pricing.sizes.find(sp => sp.dimensions.trim().toLowerCase() === size.dimensions.trim().toLowerCase())?.price ?? 0;
   return pricing.sizes.find(sp => dimensions(sp.dimensions) === key)?.price ?? 0;
 }
