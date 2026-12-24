@@ -1,5 +1,5 @@
 import CatalogProductImage from "@/components/sonar/CatalogProductImage";
-import { useState, lazy, Suspense } from "react";
+import { Component, useState, lazy, Suspense, type ReactNode } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Download, Check, Volume2, Ruler, Palette, Wrench, LayoutGrid, Target, Shield, ChevronDown, CheckCircle, Flame, Droplets, FlaskConical, Bug, ShoppingBag } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -14,6 +14,15 @@ import { useShopifyCatalogMedia } from "@/hooks/useShopifyCatalogMedia";
 import { useShopifyPurchase } from "@/hooks/useShopifyPurchase";
 
 const Product3DViewer = lazy(() => import("@/components/shared/Product3DViewer"));
+
+class Product3DBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() {
+    if (this.state.failed) return <div className="glass-card rounded-2xl p-6 text-sm text-muted-foreground">Visualização 3D indisponível neste dispositivo. As fotos e especificações continuam disponíveis.</div>;
+    return this.props.children;
+  }
+}
 
 const highlightIcons: Record<string, React.ElementType> = {
   waveform: Volume2,
@@ -39,7 +48,6 @@ export default function ProdutoDetalhePage() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const { addItem } = useQuoteCart();
   const { contentFor, imagesFor } = useShopifyCatalogMedia();
-  const shopify = useShopifyPurchase(slug ?? "");
 
   // Auto-select first size on mount
   const pricing = product ? productPrices[product?.slug || ""] : undefined;
@@ -67,6 +75,11 @@ export default function ProdutoDetalhePage() {
   const customSize = Boolean(selectedSizeData && /sob medida|^até/i.test(selectedSizeData.label + " " + selectedSizeData.dimensions));
   const activePrice = priceForSize(pricing, selectedSizeData);
   const customQuote = customSize || slug === "cortina-acustica-snr96c" || slug === "painel-imagem-plotada";
+  const shopify = useShopifyPurchase(slug ?? "", {
+    dimensions: selectedSizeData?.dimensions,
+    color: selectedColor?.name,
+    price: activePrice > 0 ? activePrice : undefined,
+  });
 
   if (!product) {
     return (
@@ -313,9 +326,11 @@ export default function ProdutoDetalhePage() {
 
           {/* 3D Viewer Section */}
           <div className="mt-16">
-            <Suspense fallback={null}>
-              <Product3DViewer product={product} selectedColor={selectedColor} />
-            </Suspense>
+            <Product3DBoundary key={product.slug}>
+              <Suspense fallback={null}>
+                <Product3DViewer product={product} selectedColor={selectedColor} />
+              </Suspense>
+            </Product3DBoundary>
           </div>
 
           {/* Performance Section — GIK style */}
