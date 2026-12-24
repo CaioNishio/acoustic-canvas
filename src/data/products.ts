@@ -305,6 +305,7 @@ export const products: Product[] = [
     gallery: [snr3250Real1, snr3250Real2, snr3250Real3, snr3250Real4, snr3250Real5, snr3250Real6, paineisSalaReuniao, paineisAzuis, paineisEscritorioRustico, paineisSeminario, escritorioPaineisAzuis, estudioPaineis],
     sizes: [
       { label: "Quadrado", dimensions: "600 × 600 mm" },
+      { label: "Intermediário", dimensions: "800 × 600 mm" },
       { label: "Médio", dimensions: "1000 × 600 mm" },
       { label: "Retrato", dimensions: "1200 × 600 mm" },
       { label: "Grande", dimensions: "1500 × 600 mm" },
@@ -352,6 +353,7 @@ export const products: Product[] = [
     gallery: [estudioPaineis, paineisSalaReuniao, paineisAzuis, escritorioPaineisAzuis],
     sizes: [
       { label: "Quadrado", dimensions: "600 × 600 mm" },
+      { label: "Intermediário", dimensions: "800 × 600 mm" },
       { label: "Médio", dimensions: "1000 × 600 mm" },
       { label: "Retrato", dimensions: "1200 × 600 mm" },
       { label: "Grande", dimensions: "1500 × 600 mm" },
@@ -418,6 +420,12 @@ export const products: Product[] = [
     description: "Combinando a performance acústica do SNR3250 com uma moldura externa em madeira natural, este painel oferece uma estética sofisticada para ambientes que exigem tratamento acústico com visual de alto padrão.",
     image: nvPainelRipadoHorizontalClaro,
     gallery: [paineisEscritorioRustico, escritorioPaineis, paineisSeminario],
+    sizes: [
+      { label: "Quadrado", dimensions: "600 × 600 mm" },
+      { label: "Intermediário", dimensions: "800 × 600 mm" },
+      { label: "Médio", dimensions: "1000 × 600 mm" },
+      { label: "Retrato", dimensions: "1200 × 600 mm" },
+    ],
     specs: [
       { label: "NRC", value: "0.95" },
       { label: "Espessura Total", value: "65mm" },
@@ -638,6 +646,10 @@ export const products: Product[] = [
     description: "A Nuvem Acústica SNR3250 é suspensa do teto por cabos de aço, oferecendo absorção em ambas as faces. Ideal para ambientes com tetos altos onde o tratamento de parede não é suficiente. Reduz drasticamente a reverberação e melhora a inteligibilidade da fala.",
     image: nuvemReal1,
     gallery: [nuvemReal1, nuvemReal2, nuvemReal3, nuvemReal4, nuvemReal5, nuvemAcustica, paineisSuspensos, academiaTeto, forroCorporativo],
+    sizes: [
+      { label: "Retangular", dimensions: "1200 × 600 mm" },
+      { label: "Quadrada", dimensions: "1200 × 1200 mm" },
+    ],
     specs: [
       { label: "NRC", value: "0.95 (dupla face)" },
       { label: "Código", value: "SNR3250" },
