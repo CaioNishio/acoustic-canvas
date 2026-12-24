@@ -69,12 +69,12 @@ export const productPrices: Record<string, ProductPricing> = {
   },
 
   "painel-imagem-plotada": {
-    basePrice: 132.45,
+    basePrice: 144.00,
     unit: "un",
   },
 
   "painel-mdf-vazado": {
-    basePrice: 142.45,
+    basePrice: 154.00,
     unit: "un",
   },
 
@@ -132,7 +132,7 @@ export const productPrices: Record<string, ProductPricing> = {
   },
 
   "bass-trap-membrana-snr6420": {
-    basePrice: 264.45,
+    basePrice: 294.45,
     unit: "un",
   },
 
@@ -143,23 +143,23 @@ export const productPrices: Record<string, ProductPricing> = {
   },
 
   "difusor-skyline": {
-    basePrice: 294.45,
+    basePrice: 324.45,
     unit: "un",
   },
 
   "difusor-bidimensional": {
-    basePrice: 314.45,
+    basePrice: 344.45,
     unit: "un",
   },
 
   // ── BAFFLES & FORROS ──────────────────────────────────────────
   "baffles-acusticos": {
-    basePrice: 92.45,
+    basePrice: 104.00,
     unit: "un",
   },
 
   "forro-acustico-modular": {
-    basePrice: 82.45,
+    basePrice: 92.75,
     unit: "m²",
   },
 
@@ -188,119 +188,119 @@ export const productPrices: Record<string, ProductPricing> = {
   },
 
   "porta-acustica-dupla": {
-    basePrice: 2549.45,
+    basePrice: 2579.45,
     unit: "un",
   },
 
   "porta-acustica-anti-panico": {
-    basePrice: 2949.45,
+    basePrice: 2979.45,
     unit: "un",
   },
 
   "painel-isolamento-d96": {
-    basePrice: 399.45,
+    basePrice: 429.45,
     unit: "un",
   },
 
   // ── MATÉRIA-PRIMA ─────────────────────────────────────────────
   "la-de-rocha-d32": {
-    basePrice: 30.45,
+    basePrice: 34.25,
     unit: "m²",
   },
 
   "la-de-rocha-d64": {
-    basePrice: 40.45,
+    basePrice: 45.50,
     unit: "m²",
   },
 
   "la-de-rocha-d96": {
-    basePrice: 50.45,
+    basePrice: 56.75,
     unit: "m²",
   },
 
   "la-de-pet": {
-    basePrice: 37.45,
+    basePrice: 42.13,
     unit: "m²",
   },
 
   "membrana-borracha": {
-    basePrice: 67.95,
+    basePrice: 76.44,
     unit: "m²",
   },
 
   "tecidos-acusticos": {
-    basePrice: 37.45,
+    basePrice: 42.13,
     unit: "m²",
   },
 
   "carpete-acustico": {
-    basePrice: 47.45,
+    basePrice: 53.38,
     unit: "m²",
   },
 
   "piso-emborrachado": {
-    basePrice: 92.45,
+    basePrice: 104.00,
     unit: "m²",
   },
 
   "drywall": {
-    basePrice: 43.95,
+    basePrice: 49.44,
     unit: "m²",
   },
 
   "espuma-expansiva": {
-    basePrice: 19.95,
+    basePrice: 22.44,
     unit: "un",
     note: "Lata 500ml",
   },
 
   // ── ACESSÓRIOS & SUPORTES ─────────────────────────────────────
   "suportes-instalacao": {
-    basePrice: 4.20,
+    basePrice: 4.72,
     unit: "un",
     note: "Preço por componente individual",
   },
 
   "velcro-50mm": {
-    basePrice: 7.45,
+    basePrice: 8.38,
     unit: "metro",
   },
 
   "microfone-medicao": {
-    basePrice: 1349.45,
+    basePrice: 1379.45,
     unit: "un",
   },
 
   "cadeiras-estudio": {
-    basePrice: 624.45,
+    basePrice: 654.45,
     unit: "un",
     note: "Cadeira de escritório a partir de R$ 624,45",
   },
 
   "tapetes-acusticos": {
-    basePrice: 57.45,
+    basePrice: 64.63,
     unit: "m²",
   },
 
   "kit-fixacao-acustica": {
-    basePrice: 13.95,
+    basePrice: 15.69,
     unit: "kit",
     note: "Kit unitário (1 fixador + 2 parafusos + 2 buchas)",
   },
 
   // ── KITS COMPLETOS ────────────────────────────────────────────
   "kit-estudio-classic": {
-    basePrice: 1549.45,
+    basePrice: 1579.45,
     unit: "kit",
   },
 
   "kit-estudio-premium": {
-    basePrice: 2849.45,
+    basePrice: 2879.45,
     unit: "kit",
   },
 
   "kit-estudio-pro": {
-    basePrice: 5099.45,
+    basePrice: 5129.45,
     unit: "kit",
   },
 
@@ -311,25 +311,25 @@ export const productPrices: Record<string, ProductPricing> = {
   },
 
   "consultoria-tecnica": {
-    basePrice: 209.95,
+    basePrice: 236.18,
     unit: "hora",
   },
 
   "visita-tecnica": {
-    basePrice: 159.95,
+    basePrice: 179.93,
     unit: "visita",
   },
 
   "integracao-transportadora": {
-    basePrice: 94.95,
+    basePrice: 106.81,
     unit: "serviço",
   },
 
   // ── REVESTIMENTOS ─────────────────────────────────────────────
   "revestimento-ripado": {
-    basePrice: 0,
+    basePrice: 427.78,
     unit: "m²",
-    note: "Consultar",
+    note: "Referência por m², sob orçamento",
   },
 };
 
