@@ -1,5 +1,5 @@
 import CatalogProductImage from "@/components/sonar/CatalogProductImage";
-import { useState, lazy, Suspense } from "react";
+import { Component, useState, lazy, Suspense, type ReactNode } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Download, Check, Volume2, Ruler, Palette, Wrench, LayoutGrid, Target, Shield, ChevronDown, CheckCircle, Flame, Droplets, FlaskConical, Bug, ShoppingBag } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -8,12 +8,21 @@ import ProductCard from "@/components/shared/ProductCard";
 import AcousticInfoGraphic from "@/components/shared/AcousticInfoGraphic";
 import AbsorptionChart from "@/components/shared/AbsorptionChart";
 import { products, type ProductColor } from "@/data/products";
-import { productPrices, formatPrice, unitLabel } from "@/data/productPrices";
+import { productPrices, formatPrice, unitLabel, priceForSize } from "@/data/productPrices";
 import { useQuoteCart } from "@/contexts/QuoteCartContext";
 import { useShopifyCatalogMedia } from "@/hooks/useShopifyCatalogMedia";
 import { useShopifyPurchase } from "@/hooks/useShopifyPurchase";
 
 const Product3DViewer = lazy(() => import("@/components/shared/Product3DViewer"));
+
+class Product3DBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() {
+    if (this.state.failed) return <div className="glass-card rounded-2xl p-6 text-sm text-muted-foreground">Visualização 3D indisponível neste dispositivo. As fotos e especificações continuam disponíveis.</div>;
+    return this.props.children;
+  }
+}
 
 const highlightIcons: Record<string, React.ElementType> = {
   waveform: Volume2,
@@ -39,7 +48,6 @@ export default function ProdutoDetalhePage() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const { addItem } = useQuoteCart();
   const { contentFor, imagesFor } = useShopifyCatalogMedia();
-  const shopify = useShopifyPurchase(slug ?? "");
 
   // Auto-select first size on mount
   const pricing = product ? productPrices[product?.slug || ""] : undefined;
@@ -62,20 +70,16 @@ export default function ProdutoDetalhePage() {
     return null;
   });
 
-  // Compute active price based on selected size
-  const activePrice = (() => {
-    if (!pricing) return 0;
-    if (!selectedSize || !pricing.sizes) return pricing.basePrice;
-    const selectedSizeData = product?.sizes?.find((s) => s.label === selectedSize);
-    if (!selectedSizeData) return pricing.basePrice;
-    const dimNumbers = selectedSizeData.dimensions.match(/\d+/g) || [];
-    const firstDim = dimNumbers[0] || "";
-    const sizePrice = pricing.sizes.find((sp) => {
-      const spNums = sp.dimensions.match(/\d+/g) || [];
-      return spNums[0] === firstDim;
-    });
-    return sizePrice?.price ?? pricing.basePrice;
-  })();
+  // Match both face dimensions; custom dimensions require quotation.
+  const selectedSizeData = product?.sizes?.find((s) => s.label === selectedSize) ?? product?.sizes?.[0];
+  const customSize = Boolean(selectedSizeData && /sob medida|^até/i.test(selectedSizeData.label + " " + selectedSizeData.dimensions));
+  const activePrice = priceForSize(pricing, selectedSizeData);
+  const customQuote = customSize || slug === "cortina-acustica-snr96c" || slug === "painel-imagem-plotada" || slug === "revestimento-ripado";
+  const shopify = useShopifyPurchase(slug ?? "", {
+    dimensions: selectedSizeData?.dimensions,
+    color: selectedColor?.name,
+    price: activePrice > 0 ? activePrice : undefined,
+  });
 
   if (!product) {
     return (
@@ -141,9 +145,9 @@ export default function ProdutoDetalhePage() {
                 >
                   <div className="flex items-baseline gap-2">
                     <span className="text-3xl font-bold text-primary">{formatPrice(activePrice)}</span>
-                    <span className="text-sm text-muted-foreground">{unitLabel(pricing.unit)}</span>
+                    <span className="text-sm text-muted-foreground">{activePrice > 0 ? unitLabel(pricing.unit) : ""}</span>
                   </div>
-                  {selectedSize && pricing.sizes && pricing.sizes.length > 1 && (
+                  {activePrice > 0 && selectedSizeData && pricing.sizes && pricing.sizes.length > 1 && (
                     <p className="text-xs text-muted-foreground mt-1">Preço para o tamanho selecionado</p>
                   )}
                 </motion.div>
@@ -159,13 +163,8 @@ export default function ProdutoDetalhePage() {
                   </h3>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {product.sizes.map((size) => {
-                      const dimNumbers = size.dimensions.match(/\d+/g) || [];
-                      const firstDim = dimNumbers[0] || "";
-                      const sizePrice = pricing?.sizes?.find((sp) => {
-                        const spNums = sp.dimensions.match(/\d+/g) || [];
-                        return spNums[0] === firstDim;
-                      });
-                      const isActive = selectedSize === size.label;
+                      const sizePrice = priceForSize(pricing, size);
+                      const isActive = selectedSizeData?.label === size.label;
                       return (
                         <button
                           key={size.label}
@@ -181,7 +180,7 @@ export default function ProdutoDetalhePage() {
                           <p className="text-[10px] text-muted-foreground font-mono mt-0.5">{size.dimensions}</p>
                           {sizePrice && (
                             <p className={`text-xs font-bold mt-1.5 ${isActive ? "text-primary" : "text-muted-foreground"}`}>
-                              {formatPrice(sizePrice.price)}
+                              {formatPrice(sizePrice)}
                             </p>
                           )}
                         </button>
@@ -250,7 +249,7 @@ export default function ProdutoDetalhePage() {
                   acumular, entao mostra so o caminho direto ao formulario. As
                   duas acoes nunca aparecem juntas para o mesmo produto. */}
               <div className="flex flex-wrap gap-3 mt-8">
-                {shopify.status === "disponivel" && (
+                {shopify.status === "disponivel" && !customQuote && (
                   <button
                     onClick={() => shopify.addToCart(1)}
                     disabled={shopify.isAddingToCart}
@@ -267,7 +266,7 @@ export default function ProdutoDetalhePage() {
                     Esgotado no momento
                   </button>
                 )}
-                {activePrice > 0 ? (
+                {activePrice > 0 && !customQuote ? (
                   <button
                     onClick={() => {
                       const selectedSizeData = product.sizes?.find((s) => s.label === selectedSize);
@@ -327,9 +326,11 @@ export default function ProdutoDetalhePage() {
 
           {/* 3D Viewer Section */}
           <div className="mt-16">
-            <Suspense fallback={null}>
-              <Product3DViewer product={product} selectedColor={selectedColor} />
-            </Suspense>
+            <Product3DBoundary key={product.slug}>
+              <Suspense fallback={null}>
+                <Product3DViewer product={product} selectedColor={selectedColor} />
+              </Suspense>
+            </Product3DBoundary>
           </div>
 
           {/* Performance Section — GIK style */}
