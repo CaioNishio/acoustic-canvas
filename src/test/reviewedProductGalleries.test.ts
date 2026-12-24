@@ -22,6 +22,12 @@ describe("galerias específicas", () => {
     expect(application).toHaveLength(1);
     expect(application[0]).toContain("IMG_1197");
   });
+  it("mantém o QRD N=7 unidimensional separado do modelo quadriculado de 36 nichos", () => {
+    const { product, application } = reviewedGalleryFor("difusor-qrd");
+    expect(product).toHaveLength(1);
+    expect(product[0]).toContain("61svKZQQjsL");
+    expect(application).toHaveLength(0);
+  });
   it("não substitui o vazio de produto sem imagem por foto de outro modelo", () => {
     expect(reviewedGalleryFor("drywall")).toEqual({ product: [], application: [] });
   });

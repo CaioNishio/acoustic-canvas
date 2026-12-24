@@ -19,9 +19,7 @@ import image34 from "@/assets/products/biombo-acustico-retratil/image00040.png";
 import image43 from "@/assets/produtos/carpete-acustico/00-capa-branca-organizada.png";
 import image47 from "@/assets/produtos/cortina-acustica-snr96c/00-capa-branca-organizada.webp";
 import image55 from "@/assets/products/difusor-bidimensional/61jSS2XhfpL._AC_UF894,1000_QL80_.jpg";
-import image62 from "@/assets/produtos/difusor-qrd/00-capa-branca-organizada.png";
-import image63 from "@/assets/products/difusor-qrd/2 - Copia.webp";
-import image68 from "@/assets/products/difusor-qrd/QRD_Difusor_EA - Copia.png";
+import image65 from "@/assets/products/difusor-qrd/61svKZQQjsL - Copia.jpg";
 import image71 from "@/assets/produtos/difusor-skyline/00-capa-branca-organizada.png";
 import image76 from "@/assets/products/difusor-skyline/IMG_1104.webp";
 import image77 from "@/assets/products/difusor-skyline/IMG_1139.webp";
@@ -108,7 +106,7 @@ export const reviewedProductGalleries: Record<string, ProductGallery> = {
   "nuvem-acustica-snr3250": { product: [image269, image270, image271], application: [image279, image280, image281] },
   "bass-trap-corner-3s-snr6430": { product: [image4, image5], application: [image6] },
   "bass-trap-membrana-snr6420": { product: [image11], application: [] },
-  "difusor-qrd": { product: [image62, image63, image68], application: [] },
+  "difusor-qrd": { product: [image65], application: [] },
   "difusor-skyline": { product: [image71, image76, image104], application: [image77, image103] },
   "difusor-bidimensional": { product: [image55], application: [] },
   "baffles-acusticos": { product: [image0], application: [image100] },
