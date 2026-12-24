@@ -74,7 +74,7 @@ export default function ProdutoDetalhePage() {
   const selectedSizeData = product?.sizes?.find((s) => s.label === selectedSize) ?? product?.sizes?.[0];
   const customSize = Boolean(selectedSizeData && /sob medida|^até/i.test(selectedSizeData.label + " " + selectedSizeData.dimensions));
   const activePrice = priceForSize(pricing, selectedSizeData);
-  const customQuote = customSize || slug === "cortina-acustica-snr96c" || slug === "painel-imagem-plotada";
+  const customQuote = customSize || slug === "cortina-acustica-snr96c" || slug === "painel-imagem-plotada" || slug === "revestimento-ripado";
   const shopify = useShopifyPurchase(slug ?? "", {
     dimensions: selectedSizeData?.dimensions,
     color: selectedColor?.name,
