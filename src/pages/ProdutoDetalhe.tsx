@@ -431,11 +431,11 @@ export default function ProdutoDetalhePage() {
           </div>
 
           {/* Gallery mosaic — GIK style */}
-          {gallery.length > 2 &&
+          {gallery.length > productPhotoCount &&
           <div className="mt-20">
-              <h3 className="font-display text-xl font-bold text-foreground mb-6">Galeria de Aplicações</h3>
+              <h3 className="font-display text-xl font-bold text-foreground mb-6">Referências de Aplicação</h3>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                {gallery.map((img, i) =>
+                {gallery.slice(productPhotoCount).map((img, i) =>
               <motion.div
                 key={i}
                 initial={{ opacity: 0, scale: 0.95 }}
@@ -443,7 +443,7 @@ export default function ProdutoDetalhePage() {
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
                 className="rounded-xl overflow-hidden group cursor-pointer"
-                onClick={() => setMainImage(i)}>
+                onClick={() => setMainImage(productPhotoCount + i)}>
 
                     <CatalogProductImage slug={product.slug} src={img} alt="" className="w-full aspect-[4/3] object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
                   </motion.div>
