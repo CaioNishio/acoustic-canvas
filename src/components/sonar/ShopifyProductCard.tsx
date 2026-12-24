@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Loader2, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import { formatMoney } from "@/lib/formatCurrency";
+import { productPrices, formatPrice, unitLabel } from "@/data/productPrices";
 import { isPurchasable, type ShopifyProduct } from "@/lib/shopify";
 import { useCartStore } from "@/stores/cartStore";
 
@@ -22,6 +23,10 @@ export default function ShopifyProductCard({ product, localSlug, coverImage }: P
     variant?.availableForSale ?? false,
     product.node.sobConsulta,
   );
+  const localPricing = localSlug ? productPrices[localSlug] : undefined;
+  const localPriceLabel = localPricing && localPricing.basePrice > 0
+    ? `${localPricing.sizes && localPricing.sizes.length > 1 ? "A partir de " : ""}${formatPrice(localPricing.basePrice)}${unitLabel(localPricing.unit) ? ` ${unitLabel(localPricing.unit)}` : ""}`
+    : null;
   const shopifyImage = product.node.images.edges[0]?.node;
   const detailUrl = localSlug
     ? `/produtos/${localSlug}`
@@ -66,9 +71,11 @@ export default function ShopifyProductCard({ product, localSlug, coverImage }: P
           {product.node.description}
         </p>
         <p className="mt-auto pt-2 text-[10px] font-semibold text-snr-petrol sm:pt-4 sm:text-[15px]">
-          {purchasable ? formatMoney(price) : "Sob consulta"}
+          {localSlug ? (localPriceLabel || "Sob consulta") : (purchasable ? formatMoney(price) : "Sob consulta")}
         </p>
-        {purchasable ? (
+        {localSlug ? (
+          <Link to={detailUrl} className="mt-4 hidden min-h-11 items-center justify-center gap-2 rounded-full border border-snr-petrol px-4 text-sm font-semibold text-snr-petrol transition-colors hover:bg-snr-petrol hover:text-white sm:inline-flex">Ver detalhes <ArrowRight size={14} /></Link>
+        ) : purchasable ? (
           <button
             type="button"
             onClick={handleAdd}

@@ -90,9 +90,13 @@ async function resolveVariant(handle: string, selection?: PurchaseSelection): Pr
     selectedOptions?: Array<{ name: string; value: string }>; price: { amount: string; currencyCode: string };
   }) => {
     const opts = v.selectedOptions ?? [];
-    const size = opts.find(o => /tamanho|medida|dimens|size/.test(normalized(o.name)));
+    const size = opts.find(o => /tamanho|medida|dimens|size|kit/.test(normalized(o.name)));
     const color = opts.find(o => /cor|color|colour/.test(normalized(o.name)));
-    if (selection.dimensions && (!size || !faceKey(selection.dimensions) || faceKey(size.value) !== faceKey(selection.dimensions))) return false;
+    if (selection.dimensions) {
+      if (!size) return false;
+      const dimensionKey = faceKey(selection.dimensions);
+      if (dimensionKey ? faceKey(size.value) !== dimensionKey : normalized(size.value) !== normalized(selection.dimensions)) return false;
+    }
     if (selection.color && (!color || normalized(color.value) !== normalized(selection.color))) return false;
     if (selection.price !== undefined && (v.price.currencyCode !== 'BRL' || Math.round(Number(v.price.amount)*100) !== Math.round(selection.price*100))) return false;
     return true;

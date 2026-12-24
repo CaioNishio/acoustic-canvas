@@ -2,6 +2,7 @@ import CatalogProductImage from "@/components/sonar/CatalogProductImage";
 import { ArrowUpRight, Heart } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { Product } from "@/data/products";
+import { productPrices, formatPrice, unitLabel } from "@/data/productPrices";
 
 /** No máximo quatro selos no sistema. */
 const badgeFor = (product: Product): string | null => {
@@ -14,6 +15,10 @@ const badgeFor = (product: Product): string | null => {
 
 export default function ProductCard({ product, imageOverride }: { product: Product; imageOverride?: string }) {
   const badge = badgeFor(product);
+  const pricing = productPrices[product.slug];
+  const priceLabel = pricing && pricing.basePrice > 0
+    ? `${pricing.sizes && pricing.sizes.length > 1 ? "A partir de " : ""}${formatPrice(pricing.basePrice)}${unitLabel(pricing.unit) ? ` ${unitLabel(pricing.unit)}` : ""}`
+    : "Sob consulta";
 
   return (
     <Link
@@ -43,7 +48,7 @@ export default function ProductCard({ product, imageOverride }: { product: Produ
         <p className="mt-1 line-clamp-3 text-[8px] leading-snug text-snr-mineral-700 sm:mt-2 sm:min-h-[3.75rem] sm:text-[12px] sm:leading-[1.25rem]">
           {product.shortDescription}
         </p>
-        <div className="mt-auto flex items-center justify-between gap-1 pt-2 sm:pt-4"><p className="text-[9px] font-semibold text-snr-petrol sm:text-[13px]">{product.price ? `A partir de ${product.price}` : "Sob consulta"}</p><span className="grid size-5 shrink-0 place-items-center rounded-full border border-snr-mineral-200 sm:size-7"><ArrowUpRight size={12}/></span></div>
+        <div className="mt-auto flex items-center justify-between gap-1 pt-2 sm:pt-4"><p className="text-[9px] font-semibold text-snr-petrol sm:text-[13px]">{priceLabel}</p><span className="grid size-5 shrink-0 place-items-center rounded-full border border-snr-mineral-200 sm:size-7"><ArrowUpRight size={12}/></span></div>
       </div>
     </Link>
   );
