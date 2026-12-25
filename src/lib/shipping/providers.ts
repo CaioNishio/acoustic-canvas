@@ -163,7 +163,73 @@ export async function quoteAvailableProviders(providers: readonly ShippingProvid
     .sort((a, b) => a.priceCents - b.priceCents);
 }
 
-/** GoFretes aguardará documentação e credencial oficial da conta, sem usar endpoints privados. */
+type GoFretesOption = {
+  id?: number;
+  price?: number;
+  minDeadline?: number;
+  maxDeadline?: number;
+  hasTerm?: boolean;
+  hasCollect?: boolean;
+  shippingCompanyTradeName?: string;
+  shippingCompanyName?: string;
+};
+type GoFretesQuotation = { id?: number; options?: GoFretesOption[] };
+
+/**
+ * API aberta v3: https://api.gofretes.com.br/index.html.
+ * Somente POST /quotation com automatic:false; não escolhe, contrata ou paga frete.
+ * O campo category recebe o ID correspondente da lista oficial /Products.
+ */
+export class GoFretesAdapter implements ShippingProvider {
+  readonly id = 'go-fretes';
+  constructor(private readonly token: string, private readonly fetcher: typeof fetch = fetch) {}
+
+  async quote(input: QuoteInput): Promise<NormalizedRate[]> {
+    if (!this.token) throw new Error('GO_FRETES_TOKEN não configurado.');
+    const origin = input.originPostalCode.replace(/\D/g, '');
+    const destination = input.destinationPostalCode.replace(/\D/g, '');
+    if (!/^\d{8}$/.test(origin) || !/^\d{8}$/.test(destination) || origin === '00000000' || destination === '00000000') return [];
+    const valid = input.volumes.length > 0 && input.volumes.every(v =>
+      v.confidence === 'validated' && Number.isSafeInteger(v.goFretesProductId) && (v.goFretesProductId ?? 0) > 0 &&
+      Number.isSafeInteger(v.declaredValueCents) && (v.declaredValueCents ?? 0) > 0 &&
+      [v.lengthCm, v.widthCm, v.heightCm, v.weightKg].every(n => Number.isFinite(n) && n > 0));
+    if (!valid || input.volumes.reduce((total, v) => total + (v.declaredValueCents ?? 0), 0) !== input.declaredValueCents) return [];
+    const response = await this.fetcher('https://api.gofretes.com.br/quotation', {
+      method: 'POST',
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      signal: timeoutSignal(),
+      body: JSON.stringify({
+        token: this.token,
+        automatic: false,
+        sender: { name: 'Sonar Acústicos', addressZipCode: origin },
+        recipient: { name: 'Cotação de frete', addressZipCode: destination },
+        products: input.volumes.map(v => ({
+          category: v.goFretesProductId, quantity: 1, weight: v.weightKg, width: v.widthCm,
+          height: v.heightCm, length: v.lengthCm, price: v.declaredValueCents! / 100,
+        })),
+      }),
+    });
+    if (!response.ok) throw new Error('GoFretes respondeu HTTP ' + response.status + '.');
+    const data = await response.json() as GoFretesQuotation;
+    if (!Number.isSafeInteger(data.id) || (data.id ?? 0) <= 0 || !Array.isArray(data.options)) return [];
+    return data.options
+      .filter(rate => rate.hasTerm === false && rate.hasCollect === true &&
+        Number.isSafeInteger(rate.id) && (rate.id ?? 0) > 0 &&
+        typeof (rate.shippingCompanyTradeName || rate.shippingCompanyName) === 'string' &&
+        Boolean((rate.shippingCompanyTradeName || rate.shippingCompanyName)?.trim()) && cents(rate.price))
+      .map(rate => ({
+        provider: this.id,
+        carrier: (rate.shippingCompanyTradeName || rate.shippingCompanyName)!.trim(),
+        serviceName: 'Coleta',
+        serviceCode: 'gofretes_' + data.id + '_' + rate.id,
+        priceCents: cents(rate.price)!,
+        deliveryDays: positiveDays(rate.maxDeadline ?? rate.minDeadline),
+        description: 'Cotação GoFretes sem termo de isenção, sujeita à confirmação dos dados físicos e da coleta.',
+      }));
+  }
+}
+
+/** Compatibilidade de provedores pendentes; não utilizada para GoFretes na vitrine. */
 export class PendingProviderAdapter implements ShippingProvider {
   constructor(readonly id: string) {}
   async quote(_input: QuoteInput): Promise<NormalizedRate[]> {
