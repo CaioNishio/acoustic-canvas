@@ -17,6 +17,7 @@ beforeEach(() => {
   vi.stubEnv('SONAR_SHIPPING_ORIGIN_POSTAL_CODE', '03619100');
   vi.stubEnv('CENTRAL_DO_FRETE_TOKEN', 'token-de-teste');
   vi.stubEnv('FRENET_TOKEN', '');
+  vi.stubEnv('GO_FRETES_TOKEN', '');
   vi.stubEnv('MELHOR_ENVIO_TOKEN', '');
 });
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
@@ -35,6 +36,25 @@ describe('cotação da vitrine Sonar', () => {
     const result = await (await handler(req())).json();
     expect(mock).toHaveBeenCalledOnce();
     expect(result).toMatchObject({ manualQuote: false, rates: [{ priceCents: 18050, serviceCode: 'central_DEMO_8' }] });
+  });
+  it('encaminha o carrinho validado à GoFretes e não exibe tarifa com isenção', async () => {
+    vi.stubEnv('CENTRAL_DO_FRETE_TOKEN', '');
+    vi.stubEnv('GO_FRETES_TOKEN', 'teste');
+    vi.stubEnv('SONAR_SHIPPING_CATALOG_JSON', JSON.stringify([{ ...fixture, goFretesProductId: 236 }]));
+    const mock = vi.fn(async (url: string, init?: RequestInit) => {
+      expect(url).toBe('https://api.gofretes.com.br/quotation');
+      const body = JSON.parse(String(init?.body));
+      expect(body.automatic).toBe(false);
+      expect(body.recipient.addressZipCode).toBe('20040002');
+      expect(body.products[0]).toMatchObject({ category: 236, quantity: 1, length: 122, width: 62, height: 7, weight: 2.05, price: productPrices['painel-acustico-snr3250'].basePrice });
+      return new Response(JSON.stringify({ id: 123, options: [
+        { id: 1, price: 202.05, hasTerm: true, hasCollect: true, shippingCompanyTradeName: 'Isenção' },
+        { id: 2, price: 211.28, hasTerm: false, hasCollect: true, shippingCompanyTradeName: 'Transportadora', maxDeadline: 6 },
+      ] }));
+    });
+    vi.stubGlobal('fetch', mock);
+    expect(await (await handler(req())).json()).toMatchObject({ manualQuote: false, rates: [{ priceCents: 21128, serviceCode: 'gofretes_123_2' }] });
+    expect(mock).toHaveBeenCalledOnce();
   });
   it('mantém fallback sem consultar provedor se desativado, estimado ou combinação desconhecida', async () => {
     const mock = vi.fn(); vi.stubGlobal('fetch', mock);
