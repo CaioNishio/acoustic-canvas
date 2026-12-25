@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { productPrices, priceForSize } from '../../src/data/productPrices';
 import { packCart } from '../../src/lib/shipping/packing-engine';
-import { CentralDoFreteAdapter, FrenetAdapter, MelhorEnvioAdapter, quoteAvailableProviders } from '../../src/lib/shipping/providers';
+import { CentralDoFreteAdapter, FrenetAdapter, GoFretesAdapter, MelhorEnvioAdapter, quoteAvailableProviders } from '../../src/lib/shipping/providers';
 import type { ShippingProvider } from '../../src/lib/shipping/types';
 import { makeCartItem, shippingCatalogSchema } from '../../src/lib/shipping/schema';
 
@@ -68,6 +68,7 @@ export default async (request: Request) => {
       packed.volumes.some(v => v.confidence !== 'validated')) return manual();
 
     const providers: ShippingProvider[] = [];
+    if (process.env.GO_FRETES_TOKEN) providers.push(new GoFretesAdapter(process.env.GO_FRETES_TOKEN));
     if (process.env.FRENET_TOKEN) providers.push(new FrenetAdapter(process.env.FRENET_TOKEN));
     if (centralCargoComplete && process.env.CENTRAL_DO_FRETE_TOKEN) providers.push(new CentralDoFreteAdapter(process.env.CENTRAL_DO_FRETE_TOKEN));
     if (process.env.MELHOR_ENVIO_TOKEN && process.env.SONAR_SHIPPING_USER_AGENT) providers.push(new MelhorEnvioAdapter(process.env.MELHOR_ENVIO_TOKEN, process.env.SONAR_SHIPPING_USER_AGENT));
