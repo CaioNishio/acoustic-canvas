@@ -43,6 +43,8 @@ export interface ShippingVolume {
   heightCm: number;
   weightKg: number;
   productWeightKg: number;
+  /** Valor segurado deste volume, em centavos, quando conciliado com os itens. */
+  declaredValueCents?: number;
   tareWeightKg: number;
   items: Array<{ variantId: string; sku?: string; quantity: number }>;
   exclusive: boolean;
@@ -74,6 +76,8 @@ export interface QuoteInput {
   destinationPostalCode: string;
   declaredValueCents: number;
   volumes: ShippingVolume[];
+  /** IDs oficiais de carga confirmados para todos os itens do pedido. */
+  centralCargoTypes?: number[];
 }
 
 export interface NormalizedRate {
