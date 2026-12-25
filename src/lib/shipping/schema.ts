@@ -24,6 +24,7 @@ export const shippingCatalogItemSchema = z.object({
   packedHeightCm: positiveNumber.optional(),
   maxUnitsPerVolume: z.number().int().positive().optional(),
   unitsPerLayer: z.number().int().positive().optional(),
+  goFretesProductId: z.number().int().positive().optional(),
   centralCargoTypeId: z.number().int().positive().optional(),
   // Chave pública exata do carrinho local; ausente = consulta manual na vitrine.
   publicSelection: z.object({ slug: z.string().min(1), size: z.string().optional(), color: z.string().optional() }).optional(),
@@ -49,6 +50,7 @@ export function makeCartItem(item: ShippingCatalogItem, quantity: number, declar
     packedHeightCm: item.packedHeightCm,
     maxUnitsPerVolume: item.maxUnitsPerVolume,
     unitsPerLayer: item.unitsPerLayer,
+    goFretesProductId: item.goFretesProductId,
     quantity,
     declaredValueCents,
   };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CentralDoFreteAdapter, FrenetAdapter, MelhorEnvioAdapter, quoteAvailableProviders } from './providers';
+import { CentralDoFreteAdapter, FrenetAdapter, GoFretesAdapter, MelhorEnvioAdapter, quoteAvailableProviders } from './providers';
 import type { QuoteInput, ShippingProvider } from './types';
 
 describe('FrenetAdapter', () => {
@@ -78,5 +78,44 @@ describe('comparação de provedores', () => {
     const ok: ShippingProvider = { id: 'ok', quote: async () => [{ provider: 'ok', carrier: 'Teste', serviceName: 'Frete', serviceCode: 'real', priceCents: 20000, description: 'fixture de teste' }] };
     expect(await quoteAvailableProviders([fail, ok], input)).toHaveLength(1);
     expect(await quoteAvailableProviders([ok], { ...input, volumes: [{ ...input.volumes[0], confidence: 'estimated' }] })).toEqual([]);
+  });
+});
+
+describe('GoFretesAdapter — API v3 oficial, somente cotação', () => {
+  const goInput: QuoteInput = { ...input, volumes: [{ ...input.volumes[0], goFretesProductId: 236 }] };
+  it('envia o volume real com valor exato e ignora isenção, ausência de coleta ou tarifa inválida', async () => {
+    const adapter = new GoFretesAdapter('test-token', async (url, init) => {
+      expect(url).toBe('https://api.gofretes.com.br/quotation');
+      expect(JSON.parse(String(init?.body))).toEqual({
+        token: 'test-token', automatic: false,
+        sender: { name: 'Sonar Acústicos', addressZipCode: '03619100' },
+        recipient: { name: 'Cotação de frete', addressZipCode: '20040002' },
+        products: [{ category: 236, quantity: 1, weight: 14, width: 62, height: 32, length: 122, price: 786.94 }],
+      });
+      return new Response(JSON.stringify({ id: 123, options: [
+        { id: 1, price: 202.05, hasTerm: true, hasCollect: true, shippingCompanyTradeName: 'Isenção' },
+        { id: 2, price: 211.28, hasTerm: false, hasCollect: true, shippingCompanyTradeName: 'Transportadora', minDeadline: 6, maxDeadline: 6 },
+        { id: 3, price: 101, hasCollect: true, shippingCompanyTradeName: 'Termo desconhecido' },
+        { id: 4, price: 80, hasTerm: false, hasCollect: false, shippingCompanyTradeName: 'Sem coleta' },
+        { id: 5, price: 0, hasTerm: false, hasCollect: true, shippingCompanyTradeName: 'Preço inválido' },
+      ] }));
+    });
+    expect(await adapter.quote(goInput)).toEqual([expect.objectContaining({ provider: 'go-fretes', priceCents: 21128, deliveryDays: 6, serviceCode: 'gofretes_123_2' })]);
+  });
+  it('não chama API com perfil estimado, classificação ausente ou valor divergente', async () => {
+    const adapter = new GoFretesAdapter('test-token', async () => { throw new Error('não deve chamar'); });
+    expect(await adapter.quote(input)).toEqual([]);
+    expect(await adapter.quote({ ...goInput, declaredValueCents: 99999 })).toEqual([]);
+    expect(await adapter.quote({ ...goInput, volumes: [{ ...goInput.volumes[0], confidence: 'estimated' }] })).toEqual([]);
+  });
+  it('envia vários volumes individualmente e preserva a soma do valor declarado', async () => {
+    const adapter = new GoFretesAdapter('test-token', async (_url, init) => {
+      const payload = JSON.parse(String(init?.body));
+      expect(payload.products).toHaveLength(2);
+      expect(payload.products.map((v: {price: number}) => v.price)).toEqual([786.94, 786.94]);
+      expect(payload.automatic).toBe(false);
+      return new Response(JSON.stringify({ id: 124, options: [] }));
+    });
+    expect(await adapter.quote({ ...goInput, declaredValueCents: 157388, volumes: [...goInput.volumes, { ...goInput.volumes[0], id: 'v2' }] })).toEqual([]);
   });
 });

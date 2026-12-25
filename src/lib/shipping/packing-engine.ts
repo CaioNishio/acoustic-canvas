@@ -25,6 +25,7 @@ function makeVolume(item: ShippingCartItem, quantity: number, dimensions: [numbe
     heightCm: dimensions[2] + PACKAGING.defaultExtraCm,
     productWeightKg: weight,
     declaredValueCents,
+    goFretesProductId: item.goFretesProductId,
     tareWeightKg: PACKAGING.tareKg,
     weightKg: weight + PACKAGING.tareKg,
     items: [{ variantId: item.variantId, sku: item.sku, quantity }],
