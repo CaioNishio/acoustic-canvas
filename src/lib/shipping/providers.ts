@@ -12,6 +12,7 @@ const cents = (value: unknown): number | undefined => {
   const n = numberValue(value);
   return n === undefined ? undefined : Math.round(n * 100);
 };
+const timeoutSignal = (): AbortSignal | undefined => typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(8000) : undefined;
 const positiveDays = (value: unknown): number | undefined => {
   const n = numberValue(value);
   return n === undefined ? undefined : Math.ceil(n);
@@ -26,7 +27,7 @@ export class FrenetAdapter implements ShippingProvider {
     const response = await this.fetcher('https://api.frenet.com.br/shipping/quote', {
       method: 'POST',
       headers: { Accept: 'application/json', 'Content-Type': 'application/json', token: this.token },
-      signal: AbortSignal.timeout(8000),
+      signal: timeoutSignal(),
       body: JSON.stringify({
         SellerCEP: input.originPostalCode.replace(/\D/g, ''),
         RecipientCEP: input.destinationPostalCode.replace(/\D/g, ''),
@@ -78,7 +79,7 @@ export class CentralDoFreteAdapter implements ShippingProvider {
     if (!cargoTypes.length || cargoTypes.some(id => !Number.isInteger(id) || id <= 0)) return [];
     const response = await this.fetcher('https://api.centraldofrete.com/v1/quotation', {
       method: 'POST',
-      signal: AbortSignal.timeout(8000),
+      signal: timeoutSignal(),
       headers: { Authorization: this.token, Accept: 'application/json', 'Content-Type': 'application/json', source: 'API' },
       body: JSON.stringify({
         from: input.originPostalCode.replace(/\D/g, ''),
@@ -128,7 +129,7 @@ export class MelhorEnvioAdapter implements ShippingProvider {
     if (!insured.length || insured.some(v => !Number.isSafeInteger(v) || (v ?? 0) <= 0) || insured.reduce<number>((sum, v) => sum + (v ?? 0), 0) !== input.declaredValueCents) return [];
     const response = await this.fetcher('https://melhorenvio.com.br/api/v2/me/shipment/calculate', {
       method: 'POST',
-      signal: AbortSignal.timeout(8000),
+      signal: timeoutSignal(),
       headers: { Authorization: `Bearer ${this.token}`, Accept: 'application/json', 'Content-Type': 'application/json', 'User-Agent': this.userAgent },
       body: JSON.stringify({
         from: { postal_code: input.originPostalCode.replace(/\D/g, '') },
