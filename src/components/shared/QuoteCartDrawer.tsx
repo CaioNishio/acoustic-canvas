@@ -198,6 +198,7 @@ export default function QuoteCartDrawer() {
                       {currentQuote?.status === "manual" && <p role="status" className="text-xs text-muted-foreground">Não há cotação automática confirmada para este pedido. Solicite a proposta via WhatsApp.</p>}
                       {currentQuote?.status === "ready" && (
                         <fieldset aria-label="Opções de frete cotadas" className="max-h-36 overflow-y-auto space-y-1">
+                          {currentQuote.rates.some(rate => rate.estimated) && <p className="text-xs text-muted-foreground">Estimativa baseada nas medidas e pesos de referência. Sujeita à conferência da Sonar.</p>}
                           {currentQuote.rates.map(rate => (
                             <label key={rate.serviceCode} className="flex gap-2 items-center rounded-lg border border-border p-2 cursor-pointer text-xs">
                               <input type="radio" name="quote-shipping-rate" checked={currentQuote.selected === rate.serviceCode} onChange={() => setQuote(previous => previous && previous.key === quoteKey ? { ...previous, selected: rate.serviceCode } : previous)} />
@@ -207,7 +208,7 @@ export default function QuoteCartDrawer() {
                           ))}
                         </fieldset>
                       )}
-                      {selectedRate && <p className="text-xs text-muted-foreground">Frete cotado: {formatPrice(selectedRate.priceCents / 100)}. Valor sujeito à confirmação antes do pagamento.</p>}
+                      {selectedRate && <p className="text-xs text-muted-foreground">{selectedRate.estimated ? "Frete estimado" : "Frete cotado"}: {formatPrice(selectedRate.priceCents / 100)}. Valor sujeito à confirmação antes do pagamento.</p>}
                     </div>
                   )}
                   {freteMsg && <p role="alert" className="text-xs text-destructive">{freteMsg}</p>}
