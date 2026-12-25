@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { productPrices, priceForSize } from '../../src/data/productPrices';
+import { estimateShippingVolumes } from '../../src/lib/shipping/estimated-profiles';
 import { packCart } from '../../src/lib/shipping/packing-engine';
 import { CentralDoFreteAdapter, FrenetAdapter, GoFretesAdapter, MelhorEnvioAdapter, quoteAvailableProviders } from '../../src/lib/shipping/providers';
 import type { ShippingProvider } from '../../src/lib/shipping/types';
@@ -27,7 +28,9 @@ const validCep = (s: string) => /^\d{8}$/.test(s) && s !== '00000000';
 
 export default async (request: Request) => {
   if (request.method !== 'POST') return json({ error: 'Método não permitido.' }, 405);
-  if (process.env.SONAR_SHIPPING_RATES_ENABLED !== 'true') return manual();
+  const validatedEnabled = process.env.SONAR_SHIPPING_RATES_ENABLED === 'true';
+  const estimateEnabled = process.env.SONAR_SHIPPING_ESTIMATES_ENABLED === 'true';
+  if (!validatedEnabled && !estimateEnabled) return manual();
   const originHeader = request.headers.get('Origin');
   if (originHeader && originHeader !== new URL(request.url).origin) return json({ error: 'Origem inválida.' }, 403);
   try {
@@ -35,6 +38,32 @@ export default async (request: Request) => {
     const destinationPostalCode = postalCode(input.cep);
     const originPostalCode = postalCode(process.env.SONAR_SHIPPING_ORIGIN_POSTAL_CODE ?? '03619100');
     if (!validCep(destinationPostalCode) || !validCep(originPostalCode)) return json({ error: 'CEP inválido.' }, 400);
+    // Estimativa separada do checkout Shopify. Não passa no motor de tarifas
+    // validadas e não pode ser usada para fechar compra ou contratar transporte.
+    if (!validatedEnabled && estimateEnabled) {
+      if (!process.env.GO_FRETES_TOKEN) return manual();
+      const lines = [];
+      let declaredValueCents = 0;
+      let quantityTotal = 0;
+      for (const line of input.items) {
+        const pricing = productPrices[line.slug];
+        if (!pricing || !['un', 'kit'].includes(pricing.unit)) return manual();
+        const unitCents = Math.round(priceForSize(pricing, line.size ? { label: line.size, dimensions: line.size } : null) * 100);
+        if (!Number.isSafeInteger(unitCents) || unitCents < 1) return manual();
+        const totalCents = unitCents * line.quantity;
+        declaredValueCents += totalCents;
+        quantityTotal += line.quantity;
+        if (quantityTotal > 100 || !Number.isSafeInteger(declaredValueCents)) return manual();
+        lines.push({ ...line, totalCents });
+      }
+      const volumes = estimateShippingVolumes(lines);
+      if (!volumes?.length) return manual();
+      const rates = await new GoFretesAdapter(process.env.GO_FRETES_TOKEN, fetch, true)
+        .quote({ originPostalCode, destinationPostalCode, declaredValueCents, volumes });
+      const filtered = rates.filter(rate => rate.estimated === true && Number.isSafeInteger(rate.priceCents) && rate.priceCents > 0)
+        .sort((a, b) => a.priceCents - b.priceCents).slice(0, 5);
+      return json({ rates: filtered, manualQuote: filtered.length === 0, estimated: true });
+    }
     if (!process.env.SONAR_SHIPPING_CATALOG_JSON) return manual();
     const catalog = shippingCatalogSchema.parse(JSON.parse(process.env.SONAR_SHIPPING_CATALOG_JSON));
 
