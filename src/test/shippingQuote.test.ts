@@ -13,6 +13,7 @@ const req = (body: unknown = payload) => new Request('https://sonaracusticos.com
 
 beforeEach(() => {
   vi.stubEnv('SONAR_SHIPPING_RATES_ENABLED', 'true');
+  vi.stubEnv('SONAR_SHIPPING_ESTIMATES_ENABLED', 'false');
   vi.stubEnv('SONAR_SHIPPING_CATALOG_JSON', JSON.stringify([fixture]));
   vi.stubEnv('SONAR_SHIPPING_ORIGIN_POSTAL_CODE', '03619100');
   vi.stubEnv('CENTRAL_DO_FRETE_TOKEN', 'token-de-teste');
@@ -55,6 +56,26 @@ describe('cotação da vitrine Sonar', () => {
     vi.stubGlobal('fetch', mock);
     expect(await (await handler(req())).json()).toMatchObject({ manualQuote: false, rates: [{ priceCents: 21128, serviceCode: 'gofretes_123_2' }] });
     expect(mock).toHaveBeenCalledOnce();
+  });
+  it('estimativa por perfil de catálogo é cotada e marcada, sem usar dado físico validado fictício', async () => {
+    vi.stubEnv('SONAR_SHIPPING_RATES_ENABLED','false');
+    vi.stubEnv('SONAR_SHIPPING_ESTIMATES_ENABLED','true');
+    vi.stubEnv('GO_FRETES_TOKEN','teste');
+    vi.stubEnv('SONAR_SHIPPING_CATALOG_JSON','');
+    const mock = vi.fn(async (url: string, init?: RequestInit) => {
+      expect(url).toBe('https://api.gofretes.com.br/quotation');
+      const body = JSON.parse(String(init?.body));
+      expect(body.automatic).toBe(false);
+      expect(body.products[0]).toMatchObject({ category:236, quantity:1, length:62, width:62, height:7, weight:2.8, price:114.4 });
+      return new Response(JSON.stringify({ id: 321, options: [
+        { id: 1, price: 100, shippingCompanyTradeName:'Transportadora', hasTerm:false, hasCollect:true },
+        { id: 2, price: 70, shippingCompanyTradeName:'Isenção', hasTerm:true, hasCollect:true },
+      ] }));
+    });
+    vi.stubGlobal('fetch', mock);
+    expect(await (await handler(req())).json()).toMatchObject({ manualQuote:false, estimated:true, rates:[{ priceCents:10000, estimated:true }] });
+    expect(mock).toHaveBeenCalledOnce();
+    expect(await (await handler(req({ ...payload, items:[{ slug:'cortina-acustica-snr96c', quantity:1 }] }))).json()).toEqual({ rates:[], manualQuote:true });
   });
   it('mantém fallback sem consultar provedor se desativado, estimado ou combinação desconhecida', async () => {
     const mock = vi.fn(); vi.stubGlobal('fetch', mock);
