@@ -3,40 +3,22 @@ import { X, Minus, Plus, Trash2, ShoppingBag, Send, Truck } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useQuoteCart } from "@/contexts/QuoteCartContext";
 import { formatPrice } from "@/data/productPrices";
+import { buildQuoteCheckoutMessage, formatQuoteCep, normalizeQuoteCep, type DeliveryMethod } from "@/lib/quoteCheckout";
 
 export default function QuoteCartDrawer() {
   const { items, isOpen, closeCart, removeItem, updateQuantity, clearCart, totalItems, subtotal } = useQuoteCart();
   const [cep, setCep] = useState("");
+  const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>("delivery");
   const [freteMsg, setFreteMsg] = useState("");
 
-  const handleCepLookup = () => {
-    if (cep.replace(/\D/g, "").length !== 8) {
-      setFreteMsg("Informe um CEP válido com 8 dígitos.");
+  const handleWhatsApp = () => {
+    const msg = buildQuoteCheckoutMessage(items, subtotal, deliveryMethod, cep);
+    if (!msg) {
+      setFreteMsg("Informe um CEP válido com 8 dígitos ou escolha retirada a combinar.");
       return;
     }
-    // Placeholder — será conectado à Central do Frete quando a API key estiver disponível
-    setFreteMsg("Cálculo de frete será ativado em breve. Solicite via WhatsApp para cotação imediata.");
-  };
-
-  const handleWhatsApp = () => {
-    const lines = items.map(
-      (item, i) =>
-        `${i + 1}. ${item.name}${item.size ? ` (${item.size})` : ""}${item.color ? ` — Cor: ${item.color}` : ""} × ${item.quantity} = ${formatPrice(item.unitPrice * item.quantity)}`
-    );
-    const msg = [
-      "🔊 *Orçamento Sonar Acústicos*",
-      "",
-      ...lines,
-      "",
-      `*Subtotal:* ${formatPrice(subtotal)}`,
-      cep ? `*CEP:* ${cep}` : "",
-      "",
-      "Gostaria de receber o orçamento completo com frete e prazo. Obrigado!",
-    ]
-      .filter(Boolean)
-      .join("\n");
-
-    window.open(`https://wa.me/5511967484000?text=${encodeURIComponent(msg)}`, "_blank");
+    setFreteMsg("");
+    window.open(`https://wa.me/5511967484000?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
   };
 
   return (
@@ -135,33 +117,48 @@ export default function QuoteCartDrawer() {
             {/* Footer */}
             {items.length > 0 && (
               <div className="border-t border-border px-6 py-4 space-y-4">
-                {/* CEP / Frete */}
-                <div>
-                  <label className="text-xs font-semibold text-foreground flex items-center gap-1.5 mb-2">
-                    <Truck size={14} className="text-primary" /> Calcular Frete
+                {/* Entrega / frete sob cotação */}
+                <div className="space-y-2">
+                  <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                    <Truck size={14} className="text-primary" /> Como deseja receber?
                   </label>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      value={cep}
-                      onChange={(e) => setCep(e.target.value.replace(/\D/g, "").slice(0, 8))}
-                      placeholder="00000-000"
-                      maxLength={9}
-                      className="flex-1 px-3 py-2 text-sm border border-border rounded-lg bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
-                    />
-                    <button
-                      onClick={handleCepLookup}
-                      className="px-4 py-2 text-sm font-semibold bg-muted text-foreground rounded-lg hover:bg-muted/80 transition-colors"
-                    >
-                      Calcular
-                    </button>
-                  </div>
-                  {freteMsg && <p className="text-xs text-muted-foreground mt-1.5">{freteMsg}</p>}
+                  <fieldset className="flex gap-2 text-sm" aria-label="Forma de recebimento">
+                    <label className="flex-1 flex items-center gap-2 border border-border rounded-lg px-3 py-2 cursor-pointer">
+                      <input type="radio" name="quote-delivery-method" value="delivery" checked={deliveryMethod === "delivery"}
+                        onChange={() => { setDeliveryMethod("delivery"); setFreteMsg(""); }} />
+                      Entrega
+                    </label>
+                    <label className="flex-1 flex items-center gap-2 border border-border rounded-lg px-3 py-2 cursor-pointer">
+                      <input type="radio" name="quote-delivery-method" value="pickup" checked={deliveryMethod === "pickup"}
+                        onChange={() => { setDeliveryMethod("pickup"); setFreteMsg(""); }} />
+                      Retirada a combinar
+                    </label>
+                  </fieldset>
+                  {deliveryMethod === "delivery" && (
+                    <label className="block text-xs font-semibold text-foreground">
+                      CEP de entrega
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="postal-code"
+                        value={formatQuoteCep(cep)}
+                        onChange={(e) => { setCep(normalizeQuoteCep(e.target.value).slice(0, 8)); setFreteMsg(""); }}
+                        placeholder="00000-000"
+                        maxLength={9}
+                        aria-invalid={Boolean(freteMsg)}
+                        className="mt-1 w-full px-3 py-2 text-sm border border-border rounded-lg bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                      />
+                    </label>
+                  )}
+                  {freteMsg && <p role="alert" className="text-xs text-destructive">{freteMsg}</p>}
+                  <p className="text-xs text-muted-foreground">
+                    Confirmamos o frete, a disponibilidade e o prazo antes de encaminhar o link seguro de pagamento por Pix ou cartão.
+                  </p>
                 </div>
 
                 {/* Subtotal */}
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-muted-foreground">Subtotal ({totalItems} {totalItems === 1 ? "item" : "itens"})</span>
+                  <span className="text-sm text-muted-foreground">Subtotal sem frete ({totalItems} {totalItems === 1 ? "item" : "itens"})</span>
                   <span className="text-xl font-bold text-foreground">{formatPrice(subtotal)}</span>
                 </div>
 
@@ -177,7 +174,7 @@ export default function QuoteCartDrawer() {
                     onClick={handleWhatsApp}
                     className="flex-1 px-6 py-3 bg-[#25D366] text-white font-semibold rounded-lg hover:bg-[#20bd5a] transition-colors inline-flex items-center justify-center gap-2 shadow-lg shadow-[#25D366]/20"
                   >
-                    <Send size={16} /> Enviar via WhatsApp
+                    <Send size={16} /> Solicitar proposta via WhatsApp
                   </button>
                 </div>
               </div>
