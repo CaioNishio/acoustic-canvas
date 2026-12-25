@@ -19,6 +19,7 @@ const validPostalCode = (value: string) => /^\d{8}$/.test(value) && value !== '0
  */
 export default async (request: Request) => {
   if (request.method !== 'POST') return json(405, { error: 'Método não permitido.' });
+  if (process.env.SONAR_SHIPPING_RATES_ENABLED !== 'true') return json(200, { rates: [] });
   try {
     const payload = await request.json() as ShopifyRateRequest;
     const destinationPostalCode = cleanPostalCode(payload.rate?.destination?.postal_code);
