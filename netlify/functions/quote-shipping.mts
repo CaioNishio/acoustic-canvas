@@ -1,0 +1,84 @@
+import { z } from 'zod';
+import { productPrices, priceForSize } from '../../src/data/productPrices';
+import { packCart } from '../../src/lib/shipping/packing-engine';
+import { CentralDoFreteAdapter, FrenetAdapter, MelhorEnvioAdapter, quoteAvailableProviders } from '../../src/lib/shipping/providers';
+import type { ShippingProvider } from '../../src/lib/shipping/types';
+import { makeCartItem, shippingCatalogSchema } from '../../src/lib/shipping/schema';
+
+// Vitrine própria: não depende de CarrierService no plano Shopify Basic.
+export const config = {
+  path: '/api/frete/cotar',
+  rateLimit: { windowLimit: 10, windowSize: 60, aggregateBy: ['ip', 'domain'] },
+};
+
+const requestSchema = z.object({
+  cep: z.string().max(12),
+  items: z.array(z.object({
+    slug: z.string().min(1).max(100),
+    size: z.string().max(140).optional(),
+    color: z.string().max(80).optional(),
+    quantity: z.number().int().min(1).max(500),
+  })).min(1).max(100),
+});
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+const manual = () => json({ rates: [], manualQuote: true });
+const postalCode = (s: string) => s.replace(/\D/g, '');
+const validCep = (s: string) => /^\d{8}$/.test(s) && s !== '00000000';
+
+export default async (request: Request) => {
+  if (request.method !== 'POST') return json({ error: 'Método não permitido.' }, 405);
+  if (process.env.SONAR_SHIPPING_RATES_ENABLED !== 'true') return manual();
+  const originHeader = request.headers.get('Origin');
+  if (originHeader && originHeader !== new URL(request.url).origin) return json({ error: 'Origem inválida.' }, 403);
+  try {
+    const input = requestSchema.parse(await request.json());
+    const destinationPostalCode = postalCode(input.cep);
+    const originPostalCode = postalCode(process.env.SONAR_SHIPPING_ORIGIN_POSTAL_CODE ?? '03619100');
+    if (!validCep(destinationPostalCode) || !validCep(originPostalCode)) return json({ error: 'CEP inválido.' }, 400);
+    if (!process.env.SONAR_SHIPPING_CATALOG_JSON) return manual();
+    const catalog = shippingCatalogSchema.parse(JSON.parse(process.env.SONAR_SHIPPING_CATALOG_JSON));
+
+    const cartItems = [];
+    const centralCargoTypes: number[] = [];
+    let centralCargoComplete = true;
+    let declaredValueCents = 0;
+    let quantityTotal = 0;
+    for (const line of input.items) {
+      const matches = catalog.filter(item => item.publicSelection?.slug === line.slug &&
+        (item.publicSelection?.size ?? '') === (line.size ?? '') &&
+        (item.publicSelection?.color ?? '') === (line.color ?? ''));
+      if (matches.length !== 1 || matches[0].validationStatus !== 'validated') return manual();
+      const item = matches[0];
+      const pricing = productPrices[line.slug];
+      if (!pricing || !['un', 'kit'].includes(pricing.unit)) return manual();
+      // Sempre usa o valor publicado no servidor, nunca preço enviado pelo cliente.
+      const price = priceForSize(pricing, line.size ? { label: line.size, dimensions: line.size } : null);
+      const unitPriceCents = Math.round(price * 100);
+      if (!Number.isSafeInteger(unitPriceCents) || unitPriceCents < 1) return manual();
+      quantityTotal += line.quantity;
+      const itemValue = unitPriceCents * line.quantity;
+      declaredValueCents += itemValue;
+      if (quantityTotal > 500 || !Number.isSafeInteger(declaredValueCents)) return manual();
+      if (item.centralCargoTypeId) centralCargoTypes.push(item.centralCargoTypeId);
+      else centralCargoComplete = false;
+      cartItems.push(makeCartItem(item, line.quantity, itemValue));
+    }
+    const packed = packCart(cartItems);
+    if (packed.manualQuoteItems.length || !packed.volumes.length || packed.volumes.length > 100 ||
+      packed.volumes.some(v => v.confidence !== 'validated')) return manual();
+
+    const providers: ShippingProvider[] = [];
+    if (process.env.FRENET_TOKEN) providers.push(new FrenetAdapter(process.env.FRENET_TOKEN));
+    if (centralCargoComplete && process.env.CENTRAL_DO_FRETE_TOKEN) providers.push(new CentralDoFreteAdapter(process.env.CENTRAL_DO_FRETE_TOKEN));
+    if (process.env.MELHOR_ENVIO_TOKEN && process.env.SONAR_SHIPPING_USER_AGENT) providers.push(new MelhorEnvioAdapter(process.env.MELHOR_ENVIO_TOKEN, process.env.SONAR_SHIPPING_USER_AGENT));
+    if (!providers.length) return manual();
+    const rates = await quoteAvailableProviders(providers, {
+      originPostalCode, destinationPostalCode, declaredValueCents, volumes: packed.volumes,
+      centralCargoTypes: centralCargoComplete ? centralCargoTypes : [],
+    });
+    return json({ rates: rates.slice(0, 5), manualQuote: rates.length === 0 });
+  } catch {
+    // Não revelar credenciais, cadastro, resposta privada ou erros de terceiros.
+    return manual();
+  }
+};
