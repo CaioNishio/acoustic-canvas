@@ -13,6 +13,11 @@ describe('packCart', () => {
     expect(packCart([item({ quantity: 8 })]).volumes.map(v => v.items[0].quantity)).toEqual([4, 4]);
   });
 
+  it('concilia valor segurado por volume sem arredondar valores estimados', () => {
+    const result = packCart([item({ quantity: 5, declaredValueCents: 82335 })]);
+    expect(result.volumes.map(v => v.declaredValueCents)).toEqual([65868, 16467]);
+  });
+
   it('reduz capacidade de painel espesso pela geometria', () => {
     expect(packCart([item({ thicknessCm: 10, quantity: 2 })]).volumes).toHaveLength(1);
     expect(packCart([item({ thicknessCm: 10, quantity: 3 })]).volumes.map(v => v.items[0].quantity)).toEqual([2, 1]);

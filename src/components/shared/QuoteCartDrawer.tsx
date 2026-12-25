@@ -1,18 +1,58 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { X, Minus, Plus, Trash2, ShoppingBag, Send, Truck } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useQuoteCart } from "@/contexts/QuoteCartContext";
 import { formatPrice } from "@/data/productPrices";
-import { buildQuoteCheckoutMessage, formatQuoteCep, normalizeQuoteCep, type DeliveryMethod } from "@/lib/quoteCheckout";
+import { buildQuoteCheckoutMessage, formatQuoteCep, isValidQuoteCep, normalizeQuoteCep, type DeliveryMethod } from "@/lib/quoteCheckout";
+import type { NormalizedRate } from "@/lib/shipping/types";
+
+const liveQuoteEnabled = import.meta.env.VITE_SHIPPING_QUOTES_ENABLED === "true";
+type QuoteState = { key: string; status: "loading" | "ready" | "manual"; rates: NormalizedRate[]; selected?: string; quotedAt?: number };
+const validRate = (value: unknown): value is NormalizedRate => {
+  if (!value || typeof value !== "object") return false;
+  const r = value as Partial<NormalizedRate>;
+  return typeof r.provider === "string" && typeof r.carrier === "string" && typeof r.serviceName === "string" && typeof r.serviceCode === "string" && Number.isSafeInteger(r.priceCents) && (r.priceCents ?? 0) > 0;
+};
 
 export default function QuoteCartDrawer() {
   const { items, isOpen, closeCart, removeItem, updateQuantity, clearCart, totalItems, subtotal } = useQuoteCart();
   const [cep, setCep] = useState("");
   const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>("delivery");
   const [freteMsg, setFreteMsg] = useState("");
+  const [quote, setQuote] = useState<QuoteState | null>(null);
+  const requestSequence = useRef(0);
+  const quotePayload = { cep: normalizeQuoteCep(cep), items: items.map(({ slug, size, color, quantity }) => ({ slug, size, color, quantity })) };
+  const quoteKey = JSON.stringify(quotePayload);
+  const currentQuote = deliveryMethod === "delivery" && quote?.key === quoteKey ? quote : null;
+  const selectedRate = currentQuote?.status === "ready" && currentQuote.quotedAt && Date.now() - currentQuote.quotedAt < 10 * 60_000
+    ? currentQuote.rates.find(rate => rate.serviceCode === currentQuote.selected)
+    : undefined;
+
+  const handleLiveQuote = async () => {
+    if (!liveQuoteEnabled || deliveryMethod !== "delivery") return;
+    if (!isValidQuoteCep(cep)) { setFreteMsg("Informe um CEP válido com 8 dígitos."); return; }
+    const sequence = ++requestSequence.current;
+    const key = quoteKey;
+    setFreteMsg("");
+    setQuote({ key, status: "loading", rates: [] });
+    try {
+      const response = await fetch("/api/frete/cotar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(quotePayload),
+        signal: typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(12000) : undefined,
+      });
+      if (!response.ok) throw new Error("Cotação indisponível");
+      const data = await response.json();
+      const rates = Array.isArray(data.rates) ? data.rates.filter(validRate).slice(0, 5) : [];
+      if (sequence === requestSequence.current) setQuote({ key, status: rates.length ? "ready" : "manual", rates, selected: rates[0]?.serviceCode, quotedAt: Date.now() });
+    } catch {
+      if (sequence === requestSequence.current) setQuote({ key, status: "manual", rates: [] });
+    }
+  };
 
   const handleWhatsApp = () => {
-    const msg = buildQuoteCheckoutMessage(items, subtotal, deliveryMethod, cep);
+    const msg = buildQuoteCheckoutMessage(items, subtotal, deliveryMethod, cep, liveQuoteEnabled ? selectedRate : undefined);
     if (!msg) {
       setFreteMsg("Informe um CEP válido com 8 dígitos ou escolha retirada a combinar.");
       return;
@@ -149,6 +189,26 @@ export default function QuoteCartDrawer() {
                         className="mt-1 w-full px-3 py-2 text-sm border border-border rounded-lg bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
                       />
                     </label>
+                  )}
+                  {liveQuoteEnabled && deliveryMethod === "delivery" && (
+                    <div className="space-y-2">
+                      <button type="button" onClick={handleLiveQuote} disabled={currentQuote?.status === "loading"} className="w-full px-3 py-2 text-sm font-semibold border border-border rounded-lg hover:bg-muted disabled:opacity-50">
+                        {currentQuote?.status === "loading" ? "Consultando transportadoras…" : "Consultar frete"}
+                      </button>
+                      {currentQuote?.status === "manual" && <p role="status" className="text-xs text-muted-foreground">Não há cotação automática confirmada para este pedido. Solicite a proposta via WhatsApp.</p>}
+                      {currentQuote?.status === "ready" && (
+                        <fieldset aria-label="Opções de frete cotadas" className="max-h-36 overflow-y-auto space-y-1">
+                          {currentQuote.rates.map(rate => (
+                            <label key={rate.serviceCode} className="flex gap-2 items-center rounded-lg border border-border p-2 cursor-pointer text-xs">
+                              <input type="radio" name="quote-shipping-rate" checked={currentQuote.selected === rate.serviceCode} onChange={() => setQuote(previous => previous && previous.key === quoteKey ? { ...previous, selected: rate.serviceCode } : previous)} />
+                              <span className="flex-1">{rate.carrier} — {rate.serviceName}{rate.deliveryDays ? <span className="block text-muted-foreground">{rate.deliveryDays} dias úteis estimados</span> : null}</span>
+                              <strong>{formatPrice(rate.priceCents / 100)}</strong>
+                            </label>
+                          ))}
+                        </fieldset>
+                      )}
+                      {selectedRate && <p className="text-xs text-muted-foreground">Frete cotado: {formatPrice(selectedRate.priceCents / 100)}. Valor sujeito à confirmação antes do pagamento.</p>}
+                    </div>
                   )}
                   {freteMsg && <p role="alert" className="text-xs text-destructive">{freteMsg}</p>}
                   <p className="text-xs text-muted-foreground">
