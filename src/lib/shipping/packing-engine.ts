@@ -14,7 +14,9 @@ function chunks(total: number, size: number): number[] {
 }
 
 function makeVolume(item: ShippingCartItem, quantity: number, dimensions: [number, number, number], weight: number, exclusive: boolean, sequence: number): ShippingVolume {
-  const confidence = item.validationStatus === 'estimated' ? 'estimated' : 'validated';
+  const confidence = item.validationStatus === 'validated' ? 'validated' : 'estimated';
+  const unitValueCents = (item.declaredValueCents ?? 0) / item.quantity;
+  const declaredValueCents = Number.isSafeInteger(unitValueCents) && unitValueCents > 0 ? unitValueCents * quantity : undefined;
   return {
     id: `${item.variantId}-volume-${sequence}`,
     family: item.family,
@@ -22,6 +24,7 @@ function makeVolume(item: ShippingCartItem, quantity: number, dimensions: [numbe
     widthCm: dimensions[1] + PACKAGING.defaultExtraCm,
     heightCm: dimensions[2] + PACKAGING.defaultExtraCm,
     productWeightKg: weight,
+    declaredValueCents,
     tareWeightKg: PACKAGING.tareKg,
     weightKg: weight + PACKAGING.tareKg,
     items: [{ variantId: item.variantId, sku: item.sku, quantity }],
