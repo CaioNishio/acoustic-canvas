@@ -33,6 +33,8 @@ export interface ShippingCartItem {
   maxUnitsPerVolume?: number;
   unitsPerLayer?: number;
   declaredValueCents?: number;
+  /** ID do produto correspondente na tabela oficial GoFretes, validado para este perfil. */
+  goFretesProductId?: number;
 }
 
 export interface ShippingVolume {
@@ -45,6 +47,7 @@ export interface ShippingVolume {
   productWeightKg: number;
   /** Valor segurado deste volume, em centavos, quando conciliado com os itens. */
   declaredValueCents?: number;
+  goFretesProductId?: number;
   tareWeightKg: number;
   items: Array<{ variantId: string; sku?: string; quantity: number }>;
   exclusive: boolean;
