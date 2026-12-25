@@ -24,6 +24,7 @@ export const shippingCatalogItemSchema = z.object({
   packedHeightCm: positiveNumber.optional(),
   maxUnitsPerVolume: z.number().int().positive().optional(),
   unitsPerLayer: z.number().int().positive().optional(),
+  centralCargoTypeId: z.number().int().positive().optional(),
 });
 
 export const shippingCatalogSchema = z.array(shippingCatalogItemSchema);
