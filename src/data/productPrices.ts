@@ -1,6 +1,6 @@
 // ─── TABELA DE PREÇOS (gerada a partir da planilha PRECOS_COMPLETOS) ──────────
 // Todos os valores em R$ (preço sugerido)
-// Última revisão de referências: 24/12/2026
+// Última revisão: 24/12/2026 — reajuste geral de 10% aprovado
 
 export interface SizePrice {
   dimensions: string;
@@ -22,318 +22,318 @@ export interface ProductPricing {
 export const productPrices: Record<string, ProductPricing> = {
   // ── PAINÉIS ACÚSTICOS ─────────────────────────────────────────
   "painel-acustico-snr3250": {
-    basePrice: 104.00,
+    basePrice: 114.40,
     unit: "un",
     sizes: [
-      { dimensions: "600×600×50 mm", price: 104.00 },
-      { dimensions: "800×600×50 mm", price: 116.85 },
-      { dimensions: "1000×600×50 mm", price: 129.70 },
-      { dimensions: "1200×600×50 mm", price: 149.70 },
-      { dimensions: "1500×600×50 mm", price: 189.70 },
-      { dimensions: "1800×600×50 mm", price: 209.52 },
-      { dimensions: "2000×600×50 mm", price: 229.47 },
+      { dimensions: "600×600×50 mm", price: 114.40 },
+      { dimensions: "800×600×50 mm", price: 128.54 },
+      { dimensions: "1000×600×50 mm", price: 142.67 },
+      { dimensions: "1200×600×50 mm", price: 164.67 },
+      { dimensions: "1500×600×50 mm", price: 208.67 },
+      { dimensions: "1800×600×50 mm", price: 230.47 },
+      { dimensions: "2000×600×50 mm", price: 252.42 },
     ],
     note: "Sob medida: consultar",
   },
 
   "painel-acustico-snr6450": {
-    basePrice: 154.00,
+    basePrice: 169.40,
     unit: "un",
     sizes: [
-      { dimensions: "600×600×50 mm", price: 154.00 },
-      { dimensions: "800×600×50 mm", price: 155.85 },
-      { dimensions: "1000×600×50 mm", price: 157.70 },
-      { dimensions: "1200×600×50 mm", price: 179.70 },
-      { dimensions: "1500×600×50 mm", price: 209.20 },
-      { dimensions: "1800×600×50 mm", price: 245.04 },
-      { dimensions: "2000×600×50 mm", price: 268.93 },
+      { dimensions: "600×600×50 mm", price: 169.40 },
+      { dimensions: "800×600×50 mm", price: 171.44 },
+      { dimensions: "1000×600×50 mm", price: 173.47 },
+      { dimensions: "1200×600×50 mm", price: 197.67 },
+      { dimensions: "1500×600×50 mm", price: 230.12 },
+      { dimensions: "1800×600×50 mm", price: 269.54 },
+      { dimensions: "2000×600×50 mm", price: 295.82 },
     ],
     note: "Sob medida: consultar",
   },
 
   "painel-acustico-snr3225-slim": {
-    basePrice: 94.00,
+    basePrice: 103.40,
     unit: "un",
   },
 
   "painel-moldura-madeira": {
-    basePrice: 134.00,
+    basePrice: 147.40,
     unit: "un",
     sizes: [
-      { dimensions: "600×600 mm", price: 134.00 },
-      { dimensions: "800×600 mm", price: 156.85 },
-      { dimensions: "1000×600 mm", price: 179.70 },
-      { dimensions: "1200×600 mm", price: 209.70 },
+      { dimensions: "600×600 mm", price: 147.40 },
+      { dimensions: "800×600 mm", price: 172.54 },
+      { dimensions: "1000×600 mm", price: 197.67 },
+      { dimensions: "1200×600 mm", price: 230.67 },
     ],
     note: "Moldura proporcional à área; outros tamanhos sob consulta",
   },
 
   "painel-imagem-plotada": {
-    basePrice: 144.00,
+    basePrice: 158.40,
     unit: "un",
   },
 
   "painel-mdf-vazado": {
-    basePrice: 154.00,
+    basePrice: 169.40,
     unit: "un",
   },
 
   // ── PAINÉIS ESPECIAIS ─────────────────────────────────────────
   "painel-hexagonal": {
-    basePrice: 124.00,
+    basePrice: 136.40,
     unit: "un",
   },
 
   "painel-circle-360": {
-    basePrice: 134.00,
+    basePrice: 147.40,
     unit: "un",
   },
 
   "painel-triangular-3s": {
-    basePrice: 114.00,
+    basePrice: 125.40,
     unit: "un",
   },
 
   "painel-led-rgb": {
-    basePrice: 156.00,
+    basePrice: 171.60,
     unit: "un",
   },
 
   "painel-led-fosco": {
-    basePrice: 146.00,
+    basePrice: 160.60,
     unit: "un",
   },
 
   "hexagono-led-decorativo": {
-    basePrice: 104.00,
+    basePrice: 114.40,
     unit: "un",
   },
 
   "reflexive-panels": {
-    basePrice: 176.00,
+    basePrice: 193.60,
     unit: "un",
   },
 
   // ── NUVENS ACÚSTICAS ──────────────────────────────────────────
   "nuvem-acustica-snr3250": {
-    basePrice: 184.00,
+    basePrice: 202.40,
     unit: "un",
     sizes: [
-      { dimensions: "1200×600×50 mm", price: 184.00 },
-      { dimensions: "1200×1200×50 mm", price: 299.28 },
+      { dimensions: "1200×600×50 mm", price: 202.40 },
+      { dimensions: "1200×1200×50 mm", price: 329.21 },
     ],
     note: "Medidas especiais sob consulta",
   },
 
   // ── BASS TRAPS ────────────────────────────────────────────────
   "bass-trap-corner-3s-snr6430": {
-    basePrice: 240.00,
+    basePrice: 264.00,
     unit: "un",
   },
 
   "bass-trap-membrana-snr6420": {
-    basePrice: 294.45,
+    basePrice: 323.90,
     unit: "un",
   },
 
   // ── DIFUSORES ─────────────────────────────────────────────────
   "difusor-qrd": {
-    basePrice: 339.45,
+    basePrice: 373.40,
     unit: "un",
   },
 
   "difusor-skyline": {
-    basePrice: 324.45,
+    basePrice: 356.90,
     unit: "un",
   },
 
   "difusor-bidimensional": {
-    basePrice: 344.45,
+    basePrice: 378.90,
     unit: "un",
   },
 
   // ── BAFFLES & FORROS ──────────────────────────────────────────
   "baffles-acusticos": {
-    basePrice: 104.00,
+    basePrice: 114.40,
     unit: "un",
   },
 
   "forro-acustico-modular": {
-    basePrice: 92.75,
+    basePrice: 102.03,
     unit: "m²",
   },
 
   // ── BIOMBOS ACÚSTICOS ─────────────────────────────────────────
   "biombo-acustico-retratil": {
-    basePrice: 628.00,
+    basePrice: 690.80,
     unit: "un",
     sizes: [
-      { dimensions: "180×60×5 cm", price: 927.00 },
-      { dimensions: "150×60×5 cm", price: 777.50 },
-      { dimensions: "120×60×5 cm", price: 628.00 },
+      { dimensions: "180×60×5 cm", price: 1019.70 },
+      { dimensions: "150×60×5 cm", price: 855.25 },
+      { dimensions: "120×60×5 cm", price: 690.80 },
     ],
   },
 
   "biombo-acustico-cavalete": {
-    basePrice: 247.00,
+    basePrice: 271.70,
     unit: "un",
     note: "Referência 180×60×5 cm D32, outras medidas sob consulta",
   },
 
   // ── PORTAS & CORTINAS ─────────────────────────────────────────
   "cortina-acustica-snr96c": {
-    basePrice: 364.00,
+    basePrice: 400.40,
     unit: "m²",
     note: "Valor por m²; medidas finais e frete sob consulta",
   },
 
   "porta-acustica-dupla": {
-    basePrice: 2579.45,
+    basePrice: 2837.40,
     unit: "un",
   },
 
   "porta-acustica-anti-panico": {
-    basePrice: 2979.45,
+    basePrice: 3277.40,
     unit: "un",
   },
 
   "painel-isolamento-d96": {
-    basePrice: 429.45,
+    basePrice: 472.40,
     unit: "un",
   },
 
   // ── MATÉRIA-PRIMA ─────────────────────────────────────────────
   "la-de-rocha-d32": {
-    basePrice: 34.25,
+    basePrice: 37.68,
     unit: "m²",
   },
 
   "la-de-rocha-d64": {
-    basePrice: 45.50,
+    basePrice: 50.05,
     unit: "m²",
   },
 
   "la-de-rocha-d96": {
-    basePrice: 56.75,
+    basePrice: 62.43,
     unit: "m²",
   },
 
   "la-de-pet": {
-    basePrice: 42.13,
+    basePrice: 46.34,
     unit: "m²",
   },
 
   "membrana-borracha": {
-    basePrice: 76.44,
+    basePrice: 84.08,
     unit: "m²",
   },
 
   "tecidos-acusticos": {
-    basePrice: 42.13,
+    basePrice: 46.34,
     unit: "m²",
   },
 
   "carpete-acustico": {
-    basePrice: 53.38,
+    basePrice: 58.72,
     unit: "m²",
   },
 
   "piso-emborrachado": {
-    basePrice: 104.00,
+    basePrice: 114.40,
     unit: "m²",
   },
 
   "drywall": {
-    basePrice: 49.44,
+    basePrice: 54.38,
     unit: "m²",
   },
 
   "espuma-expansiva": {
-    basePrice: 22.44,
+    basePrice: 24.68,
     unit: "un",
     note: "Lata 500ml",
   },
 
   // ── ACESSÓRIOS & SUPORTES ─────────────────────────────────────
   "suportes-instalacao": {
-    basePrice: 4.72,
+    basePrice: 5.19,
     unit: "un",
     note: "Preço por componente individual",
   },
 
   "velcro-50mm": {
-    basePrice: 8.38,
+    basePrice: 9.22,
     unit: "metro",
   },
 
   "microfone-medicao": {
-    basePrice: 1379.45,
+    basePrice: 1517.40,
     unit: "un",
   },
 
   "cadeiras-estudio": {
-    basePrice: 654.45,
+    basePrice: 719.90,
     unit: "un",
-    note: "Cadeira de escritório a partir de R$ 624,45",
+    note: "Cadeira de escritório a partir de R$ 719,90",
   },
 
   "tapetes-acusticos": {
-    basePrice: 64.63,
+    basePrice: 71.09,
     unit: "m²",
   },
 
   "kit-fixacao-acustica": {
-    basePrice: 15.69,
+    basePrice: 17.26,
     unit: "kit",
     sizes: [
-      { dimensions: "1 fixador + 2 parafusos + 2 buchas", price: 15.69 },
-      { dimensions: "2 fixadores + 4 parafusos + 4 buchas", price: 31.38 },
-      { dimensions: "2 fixadores + 4 parafusos + 4 buchas + 2 cantoneiras", price: 40.82 },
-      { dimensions: "4 fixadores + 8 parafusos + 8 buchas", price: 62.76 },
+      { dimensions: "1 fixador + 2 parafusos + 2 buchas", price: 17.26 },
+      { dimensions: "2 fixadores + 4 parafusos + 4 buchas", price: 34.52 },
+      { dimensions: "2 fixadores + 4 parafusos + 4 buchas + 2 cantoneiras", price: 44.90 },
+      { dimensions: "4 fixadores + 8 parafusos + 8 buchas", price: 69.04 },
     ],
     note: "Valores proporcionais aos componentes do kit",
   },
 
   // ── KITS COMPLETOS ────────────────────────────────────────────
   "kit-estudio-classic": {
-    basePrice: 1579.45,
+    basePrice: 1737.40,
     unit: "kit",
   },
 
   "kit-estudio-premium": {
-    basePrice: 2879.45,
+    basePrice: 3167.40,
     unit: "kit",
   },
 
   "kit-estudio-pro": {
-    basePrice: 5129.45,
+    basePrice: 5642.40,
     unit: "kit",
   },
 
   // ── SERVIÇOS ──────────────────────────────────────────────────
   "projeto-3d": {
-    basePrice: 527.70,
+    basePrice: 580.47,
     unit: "projeto",
   },
 
   "consultoria-tecnica": {
-    basePrice: 236.18,
+    basePrice: 259.80,
     unit: "hora",
   },
 
   "visita-tecnica": {
-    basePrice: 179.93,
+    basePrice: 197.92,
     unit: "visita",
   },
 
   "integracao-transportadora": {
-    basePrice: 106.81,
+    basePrice: 117.49,
     unit: "serviço",
   },
 
   // ── REVESTIMENTOS ─────────────────────────────────────────────
   "revestimento-ripado": {
-    basePrice: 427.78,
+    basePrice: 470.56,
     unit: "m²",
     note: "Referência por m², sob orçamento",
   },
