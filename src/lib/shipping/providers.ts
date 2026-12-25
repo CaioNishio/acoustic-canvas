@@ -182,7 +182,7 @@ type GoFretesQuotation = { id?: number; options?: GoFretesOption[] };
  */
 export class GoFretesAdapter implements ShippingProvider {
   readonly id = 'go-fretes';
-  constructor(private readonly token: string, private readonly fetcher: typeof fetch = fetch) {}
+  constructor(private readonly token: string, private readonly fetcher: typeof fetch = fetch, private readonly allowEstimated = false) {}
 
   async quote(input: QuoteInput): Promise<NormalizedRate[]> {
     if (!this.token) throw new Error('GO_FRETES_TOKEN não configurado.');
@@ -190,7 +190,7 @@ export class GoFretesAdapter implements ShippingProvider {
     const destination = input.destinationPostalCode.replace(/\D/g, '');
     if (!/^\d{8}$/.test(origin) || !/^\d{8}$/.test(destination) || origin === '00000000' || destination === '00000000') return [];
     const valid = input.volumes.length > 0 && input.volumes.every(v =>
-      v.confidence === 'validated' && Number.isSafeInteger(v.goFretesProductId) && (v.goFretesProductId ?? 0) > 0 &&
+      (v.confidence === 'validated' || (this.allowEstimated && v.confidence === 'estimated')) && Number.isSafeInteger(v.goFretesProductId) && (v.goFretesProductId ?? 0) > 0 &&
       Number.isSafeInteger(v.declaredValueCents) && (v.declaredValueCents ?? 0) > 0 &&
       [v.lengthCm, v.widthCm, v.heightCm, v.weightKg].every(n => Number.isFinite(n) && n > 0));
     if (!valid || input.volumes.reduce((total, v) => total + (v.declaredValueCents ?? 0), 0) !== input.declaredValueCents) return [];
@@ -212,6 +212,7 @@ export class GoFretesAdapter implements ShippingProvider {
     if (!response.ok) throw new Error('GoFretes respondeu HTTP ' + response.status + '.');
     const data = await response.json() as GoFretesQuotation;
     if (!Number.isSafeInteger(data.id) || (data.id ?? 0) <= 0 || !Array.isArray(data.options)) return [];
+    const estimated = input.volumes.some(v => v.confidence === 'estimated');
     return data.options
       .filter(rate => rate.hasTerm === false && rate.hasCollect === true &&
         Number.isSafeInteger(rate.id) && (rate.id ?? 0) > 0 &&
@@ -224,7 +225,8 @@ export class GoFretesAdapter implements ShippingProvider {
         serviceCode: 'gofretes_' + data.id + '_' + rate.id,
         priceCents: cents(rate.price)!,
         deliveryDays: positiveDays(rate.maxDeadline ?? rate.minDeadline),
-        description: 'Cotação GoFretes sem termo de isenção, sujeita à confirmação dos dados físicos e da coleta.',
+        estimated,
+        description: estimated ? 'Estimativa GoFretes calculada com pesos e embalagens de referência; aguarde a confirmação da Sonar antes do pagamento.' : 'Cotação GoFretes sem termo de isenção, sujeita à confirmação dos dados físicos e da coleta.',
       }));
   }
 }

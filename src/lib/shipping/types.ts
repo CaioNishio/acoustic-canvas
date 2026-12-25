@@ -91,6 +91,8 @@ export interface NormalizedRate {
   priceCents: number;
   deliveryDays?: number;
   description: string;
+  /** Cotação de referência com medidas/pesos ainda não validados. */
+  estimated?: boolean;
 }
 
 export interface ShippingProvider {

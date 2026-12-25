@@ -24,7 +24,7 @@ export function buildQuoteCheckoutMessage(
   subtotal: number,
   method: DeliveryMethod,
   cep: string,
-  shippingRate?: Pick<NormalizedRate, 'carrier' | 'serviceName' | 'serviceCode' | 'priceCents' | 'deliveryDays'>,
+  shippingRate?: Pick<NormalizedRate, 'carrier' | 'serviceName' | 'serviceCode' | 'priceCents' | 'deliveryDays' | 'estimated'>,
 ): string | null {
   if (items.length === 0 || (method === "delivery" && !isValidQuoteCep(cep))) return null;
   const lines = items.map((item, i) =>
@@ -36,7 +36,7 @@ export function buildQuoteCheckoutMessage(
     "",
     `*Subtotal dos produtos (sem frete):* ${formatPrice(subtotal)}`,
     method === "delivery" ? `*Entrega — CEP:* ${formatQuoteCep(cep)}` : "*Retirada:* a combinar.",
-    ...(method === "delivery" && shippingRate && Number.isSafeInteger(shippingRate.priceCents) && shippingRate.priceCents > 0 ? [`*Frete cotado (a confirmar):* ${shippingRate.carrier} — ${shippingRate.serviceName}: ${formatPrice(shippingRate.priceCents / 100)}${shippingRate.deliveryDays ? ` (${shippingRate.deliveryDays} dias úteis estimados)` : ""}. Referência: ${shippingRate.serviceCode}.`] : []),
+    ...(method === "delivery" && shippingRate && Number.isSafeInteger(shippingRate.priceCents) && shippingRate.priceCents > 0 ? [`*Frete ${shippingRate.estimated ? 'estimado' : 'cotado'} (a confirmar):* ${shippingRate.carrier} — ${shippingRate.serviceName}: ${formatPrice(shippingRate.priceCents / 100)}${shippingRate.deliveryDays ? ` (${shippingRate.deliveryDays} dias úteis estimados)` : ""}. Referência: ${shippingRate.serviceCode}.`] : []),
     "",
     "Gostaria de confirmar a disponibilidade, o prazo e o valor total e receber o link seguro de pagamento via Pix ou cartão.",
   ].join("\n");
