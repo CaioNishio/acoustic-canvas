@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import handler from '../../netlify/functions/quote-shipping.mts';
+import { productPrices } from '@/data/productPrices';
 
 const fixture = {
   variantId: 'teste-variante', title: 'Painel de teste', family: 'PANEL_60X60',
@@ -24,7 +25,7 @@ describe('cotação da vitrine Sonar', () => {
   it('consulta somente combinação validada e usa preço do catálogo do servidor', async () => {
     const mock = vi.fn(async (_url: string, init?: RequestInit) => {
       const body = JSON.parse(String(init?.body));
-      expect(body.invoice_amount).toBe(114.4);
+      expect(body.invoice_amount).toBe(productPrices['painel-acustico-snr3250'].basePrice);
       expect(body.from).toBe('03619100');
       expect(body.to).toBe('20040002');
       expect(body.volumes[0]).toMatchObject({ quantity: 1, length: 122, width: 62, height: 7, weight: 2.05 });
