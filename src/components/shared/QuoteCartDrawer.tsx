@@ -1,3 +1,4 @@
+import { trackSonarMeta } from '@/lib/sonarMeta';
 import { useRef, useState } from "react";
 import { X, Minus, Plus, Trash2, ShoppingBag, Send, Truck } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -58,6 +59,7 @@ export default function QuoteCartDrawer() {
       return;
     }
     setFreteMsg("");
+    trackSonarMeta("Contact");
     window.open(`https://wa.me/5511967484000?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
   };
 
