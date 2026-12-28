@@ -1,3 +1,4 @@
+import { trackSonarMeta } from '@/lib/sonarMeta';
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import {
@@ -43,6 +44,7 @@ export const useCartStore = create<CartStore>()(
             const result = await createShopifyCart({ ...item, lineId: null });
             if (result) {
               set({ cartId: result.cartId, checkoutUrl: result.checkoutUrl, items: [{ ...item, lineId: result.lineId }] });
+              trackSonarMeta('AddToCart', { value: Number(item.price.amount) * item.quantity, currency: item.price.currencyCode });
             }
           } else if (existingItem) {
             const newQuantity = existingItem.quantity + item.quantity;
@@ -50,11 +52,13 @@ export const useCartStore = create<CartStore>()(
             const result = await updateShopifyCartLine(cartId, existingItem.lineId, newQuantity);
             if (result.success) {
               set({ items: get().items.map(i => i.variantId === item.variantId ? { ...i, quantity: newQuantity } : i) });
+              trackSonarMeta('AddToCart', { value: Number(item.price.amount) * item.quantity, currency: item.price.currencyCode });
             } else if (result.cartNotFound) clearCart();
           } else {
             const result = await addLineToShopifyCart(cartId, { ...item, lineId: null });
             if (result.success) {
               set({ items: [...get().items, { ...item, lineId: result.lineId ?? null }] });
+              trackSonarMeta('AddToCart', { value: Number(item.price.amount) * item.quantity, currency: item.price.currencyCode });
             } else if (result.cartNotFound) clearCart();
           }
         } catch (error) {
