@@ -15,6 +15,7 @@
       if (!window.fbq) {
         const fbq = function() { if (fbq.callMethod) fbq.callMethod.apply(fbq, arguments); else fbq.queue.push(arguments); };
         fbq.push = fbq; fbq.loaded = true; fbq.version = '2.0'; fbq.queue = [];
+        fbq.disablePushState = true; // SPA navigation is tracked explicitly below.
         window.fbq = window._fbq = fbq;
         const s = document.createElement('script'); s.async = true; s.src = 'https://connect.facebook.net/en_US/fbevents.js';
         document.head.appendChild(s);
