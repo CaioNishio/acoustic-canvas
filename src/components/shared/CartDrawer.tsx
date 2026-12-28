@@ -1,3 +1,4 @@
+import { trackSonarMeta } from '@/lib/sonarMeta';
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -17,6 +18,7 @@ export const CartDrawer = () => {
   const handleCheckout = () => {
     const checkoutUrl = getCheckoutUrl();
     if (checkoutUrl) {
+      trackSonarMeta("InitiateCheckout", { value: totalPrice, currency: items[0]?.price.currencyCode ?? "BRL", num_items: totalItems });
       // Abre o checkout hospedado em uma nova aba e preserva a página Sonar
       // aberta para que o cliente não perca a navegação do site principal.
       const checkoutWindow = window.open(formatCheckoutUrl(checkoutUrl), '_blank', 'noopener,noreferrer');
